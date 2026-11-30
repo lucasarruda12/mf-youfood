@@ -275,7 +275,7 @@
             </Goal>
         </Simple_Goal>
     </Proof_Obligation>
-    <Proof_Obligation goalHash="17226180678262135676">
+    <Proof_Obligation goalHash="7311100508228001821">
         <Tag>Initialisation</Tag>
         <Definition name="B definitions"/>
         <Definition name="ctx"/>
@@ -287,20 +287,80 @@
         <Definition name="seext"/>
         <Local_Hyp num="1">
             <Exp_Comparison op=":">
-                <Id value="ii" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:1"/>
+                <Id value="ii" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:1:1"/>
                 <Binary_Exp op=".." typref="0">
-                    <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:2:1"/>
-                    <Id value="MAX_ORDERS" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:2:2"/>
+                    <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:1:2:1"/>
+                    <Id value="MAX_ORDERS" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:1:2:2"/>
                 </Binary_Exp>
             </Exp_Comparison>
         </Local_Hyp>
         <Local_Hyp num="2">
+            <Exp_Comparison op=":">
+                <Id value="arr_id" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:1,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:2:1,"/>
+                <Binary_Exp op="--&gt;" typref="3">
+                    <Binary_Exp op=".." typref="0">
+                        <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:2:2:1:1"/>
+                        <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:2:2:1:2"/>
+                    </Binary_Exp>
+                    <Id value="NAT" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:2:2:2"/>
+                </Binary_Exp>
+            </Exp_Comparison>
+        </Local_Hyp>
+        <Local_Hyp num="3">
+            <Exp_Comparison op=":">
+                <Id value="arr_what" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:2,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:3:1,"/>
+                <Binary_Exp op="--&gt;" typref="3">
+                    <Binary_Exp op=".." typref="0">
+                        <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:3:2:1:1"/>
+                        <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:3:2:1:2"/>
+                    </Binary_Exp>
+                    <Id value="NAT" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:3:2:2"/>
+                </Binary_Exp>
+            </Exp_Comparison>
+        </Local_Hyp>
+        <Local_Hyp num="4">
+            <Exp_Comparison op=":">
+                <Id value="arr_where" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:3,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:4:1,"/>
+                <Binary_Exp op="--&gt;" typref="3">
+                    <Binary_Exp op=".." typref="0">
+                        <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:4:2:1:1"/>
+                        <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:4:2:1:2"/>
+                    </Binary_Exp>
+                    <Id value="ADDRESS" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:4:2:2"/>
+                </Binary_Exp>
+            </Exp_Comparison>
+        </Local_Hyp>
+        <Local_Hyp num="5">
+            <Exp_Comparison op=":">
+                <Id value="arr_who" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:4,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:5:1,"/>
+                <Binary_Exp op="--&gt;" typref="3">
+                    <Binary_Exp op=".." typref="0">
+                        <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:5:2:1:1"/>
+                        <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:5:2:1:2"/>
+                    </Binary_Exp>
+                    <Id value="USER" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:5:2:2"/>
+                </Binary_Exp>
+            </Exp_Comparison>
+        </Local_Hyp>
+        <Local_Hyp num="6">
+            <Exp_Comparison op=":">
+                <Id value="arr_state" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:5,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:6:1,"/>
+                <Binary_Exp op="--&gt;" typref="3">
+                    <Binary_Exp op=".." typref="0">
+                        <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:6:2:1:1"/>
+                        <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:6:2:1:2"/>
+                    </Binary_Exp>
+                    <Id value="ORDER_STATE" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:6:2:2"/>
+                </Binary_Exp>
+            </Exp_Comparison>
+        </Local_Hyp>
+        <Local_Hyp num="7">
             <Exp_Comparison op="&lt;i">
                 <Id value="ii" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:1:1:1"/>
                 <Id value="MAX_ORDERS" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:1:1:2"/>
             </Exp_Comparison>
         </Local_Hyp>
-        <Local_Hyp num="3">
+        <Local_Hyp num="8">
             <Unary_Pred op="not">
                 <Exp_Comparison op="&lt;i">
                     <Id value="ii" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:1:1:1"/>
@@ -312,10 +372,85 @@
             <Tag>Loop initialisation</Tag>
             <Goal>
                 <Exp_Comparison op=":">
-                    <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:1,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:1:2:1"/>
+                    <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:1:1,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:1:2:1"/>
                     <Binary_Exp op=".." typref="0">
-                        <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:2:1"/>
-                        <Id value="MAX_ORDERS" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:2:2"/>
+                        <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:1:2:1"/>
+                        <Id value="MAX_ORDERS" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:1:2:2"/>
+                    </Binary_Exp>
+                </Exp_Comparison>
+            </Goal>
+        </Simple_Goal>
+        <Simple_Goal>
+            <Tag>Loop initialisation</Tag>
+            <Goal>
+                <Exp_Comparison op=":">
+                    <Id value="arr_id" suffix="1" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:1,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:2:1,"/>
+                    <Binary_Exp op="--&gt;" typref="3">
+                        <Binary_Exp op=".." typref="0">
+                            <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:2:2:1:1"/>
+                            <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:2:2:1:2"/>
+                        </Binary_Exp>
+                        <Id value="NAT" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:2:2:2"/>
+                    </Binary_Exp>
+                </Exp_Comparison>
+            </Goal>
+        </Simple_Goal>
+        <Simple_Goal>
+            <Tag>Loop initialisation</Tag>
+            <Goal>
+                <Exp_Comparison op=":">
+                    <Id value="arr_what" suffix="1" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:2,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:3:1,"/>
+                    <Binary_Exp op="--&gt;" typref="3">
+                        <Binary_Exp op=".." typref="0">
+                            <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:3:2:1:1"/>
+                            <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:3:2:1:2"/>
+                        </Binary_Exp>
+                        <Id value="NAT" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:3:2:2"/>
+                    </Binary_Exp>
+                </Exp_Comparison>
+            </Goal>
+        </Simple_Goal>
+        <Simple_Goal>
+            <Tag>Loop initialisation</Tag>
+            <Goal>
+                <Exp_Comparison op=":">
+                    <Id value="arr_where" suffix="1" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:3,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:4:1,"/>
+                    <Binary_Exp op="--&gt;" typref="3">
+                        <Binary_Exp op=".." typref="0">
+                            <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:4:2:1:1"/>
+                            <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:4:2:1:2"/>
+                        </Binary_Exp>
+                        <Id value="ADDRESS" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:4:2:2"/>
+                    </Binary_Exp>
+                </Exp_Comparison>
+            </Goal>
+        </Simple_Goal>
+        <Simple_Goal>
+            <Tag>Loop initialisation</Tag>
+            <Goal>
+                <Exp_Comparison op=":">
+                    <Id value="arr_who" suffix="1" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:4,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:5:1,"/>
+                    <Binary_Exp op="--&gt;" typref="3">
+                        <Binary_Exp op=".." typref="0">
+                            <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:5:2:1:1"/>
+                            <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:5:2:1:2"/>
+                        </Binary_Exp>
+                        <Id value="USER" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:5:2:2"/>
+                    </Binary_Exp>
+                </Exp_Comparison>
+            </Goal>
+        </Simple_Goal>
+        <Simple_Goal>
+            <Tag>Loop initialisation</Tag>
+            <Goal>
+                <Exp_Comparison op=":">
+                    <Id value="arr_state" suffix="1" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:5,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:6:1,"/>
+                    <Binary_Exp op="--&gt;" typref="3">
+                        <Binary_Exp op=".." typref="0">
+                            <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:6:2:1:1"/>
+                            <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:6:2:1:2"/>
+                        </Binary_Exp>
+                        <Id value="ORDER_STATE" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:6:2:2"/>
                     </Binary_Exp>
                 </Exp_Comparison>
             </Goal>
@@ -324,15 +459,170 @@
             <Tag>Loop invariant is preserved</Tag>
             <Ref_Hyp num="1"/>
             <Ref_Hyp num="2"/>
+            <Ref_Hyp num="3"/>
+            <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
+            <Ref_Hyp num="6"/>
+            <Ref_Hyp num="7"/>
             <Goal>
                 <Exp_Comparison op=":">
-                    <Binary_Exp op="+i" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:1">
+                    <Binary_Exp op="+i" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:1:1">
                         <Id value="ii" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:2:1:6:2:1:1"/>
                         <Integer_Literal value="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:2:1:6:2:1:2"/>
                     </Binary_Exp>
                     <Binary_Exp op=".." typref="0">
-                        <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:2:1"/>
-                        <Id value="MAX_ORDERS" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:2:2"/>
+                        <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:1:2:1"/>
+                        <Id value="MAX_ORDERS" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:1:2:2"/>
+                    </Binary_Exp>
+                </Exp_Comparison>
+            </Goal>
+        </Simple_Goal>
+        <Simple_Goal>
+            <Tag>Loop invariant is preserved</Tag>
+            <Ref_Hyp num="1"/>
+            <Ref_Hyp num="2"/>
+            <Ref_Hyp num="3"/>
+            <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
+            <Ref_Hyp num="6"/>
+            <Ref_Hyp num="7"/>
+            <Goal>
+                <Exp_Comparison op=":">
+                    <Binary_Exp op="&lt;+" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:1,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:2:1,">
+                        <Id value="arr_id" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:1,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:2:1:1:1:1:1,"/>
+                        <Nary_Exp op="{" typref="2">
+                            <Binary_Exp op="|-&gt;" typref="4">
+                                <Id value="ii" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:2:1:1:1:1:2"/>
+                                <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:2:1:1:2:1"/>
+                            </Binary_Exp>
+                        </Nary_Exp>
+                    </Binary_Exp>
+                    <Binary_Exp op="--&gt;" typref="3">
+                        <Binary_Exp op=".." typref="0">
+                            <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:2:2:1:1"/>
+                            <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:2:2:1:2"/>
+                        </Binary_Exp>
+                        <Id value="NAT" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:2:2:2"/>
+                    </Binary_Exp>
+                </Exp_Comparison>
+            </Goal>
+        </Simple_Goal>
+        <Simple_Goal>
+            <Tag>Loop invariant is preserved</Tag>
+            <Ref_Hyp num="1"/>
+            <Ref_Hyp num="2"/>
+            <Ref_Hyp num="3"/>
+            <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
+            <Ref_Hyp num="6"/>
+            <Ref_Hyp num="7"/>
+            <Goal>
+                <Exp_Comparison op=":">
+                    <Binary_Exp op="&lt;+" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:2,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:3:1,">
+                        <Id value="arr_what" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:2,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:2:1:2:1:1:1,"/>
+                        <Nary_Exp op="{" typref="2">
+                            <Binary_Exp op="|-&gt;" typref="4">
+                                <Id value="ii" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:2:1:2:1:1:2"/>
+                                <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:2:1:2:2:1"/>
+                            </Binary_Exp>
+                        </Nary_Exp>
+                    </Binary_Exp>
+                    <Binary_Exp op="--&gt;" typref="3">
+                        <Binary_Exp op=".." typref="0">
+                            <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:3:2:1:1"/>
+                            <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:3:2:1:2"/>
+                        </Binary_Exp>
+                        <Id value="NAT" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:3:2:2"/>
+                    </Binary_Exp>
+                </Exp_Comparison>
+            </Goal>
+        </Simple_Goal>
+        <Simple_Goal>
+            <Tag>Loop invariant is preserved</Tag>
+            <Ref_Hyp num="1"/>
+            <Ref_Hyp num="2"/>
+            <Ref_Hyp num="3"/>
+            <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
+            <Ref_Hyp num="6"/>
+            <Ref_Hyp num="7"/>
+            <Goal>
+                <Exp_Comparison op=":">
+                    <Binary_Exp op="&lt;+" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:3,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:4:1,">
+                        <Id value="arr_where" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:3,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:2:1:3:1:1:1,"/>
+                        <Nary_Exp op="{" typref="2">
+                            <Binary_Exp op="|-&gt;" typref="4">
+                                <Id value="ii" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:2:1:3:1:1:2"/>
+                                <Id value="default_addr" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:2:1:3:2:1"/>
+                            </Binary_Exp>
+                        </Nary_Exp>
+                    </Binary_Exp>
+                    <Binary_Exp op="--&gt;" typref="3">
+                        <Binary_Exp op=".." typref="0">
+                            <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:4:2:1:1"/>
+                            <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:4:2:1:2"/>
+                        </Binary_Exp>
+                        <Id value="ADDRESS" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:4:2:2"/>
+                    </Binary_Exp>
+                </Exp_Comparison>
+            </Goal>
+        </Simple_Goal>
+        <Simple_Goal>
+            <Tag>Loop invariant is preserved</Tag>
+            <Ref_Hyp num="1"/>
+            <Ref_Hyp num="2"/>
+            <Ref_Hyp num="3"/>
+            <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
+            <Ref_Hyp num="6"/>
+            <Ref_Hyp num="7"/>
+            <Goal>
+                <Exp_Comparison op=":">
+                    <Binary_Exp op="&lt;+" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:4,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:5:1,">
+                        <Id value="arr_who" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:4,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:2:1:4:1:1:1,"/>
+                        <Nary_Exp op="{" typref="2">
+                            <Binary_Exp op="|-&gt;" typref="4">
+                                <Id value="ii" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:2:1:4:1:1:2"/>
+                                <Id value="default_user" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:2:1:4:2:1"/>
+                            </Binary_Exp>
+                        </Nary_Exp>
+                    </Binary_Exp>
+                    <Binary_Exp op="--&gt;" typref="3">
+                        <Binary_Exp op=".." typref="0">
+                            <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:5:2:1:1"/>
+                            <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:5:2:1:2"/>
+                        </Binary_Exp>
+                        <Id value="USER" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:5:2:2"/>
+                    </Binary_Exp>
+                </Exp_Comparison>
+            </Goal>
+        </Simple_Goal>
+        <Simple_Goal>
+            <Tag>Loop invariant is preserved</Tag>
+            <Ref_Hyp num="1"/>
+            <Ref_Hyp num="2"/>
+            <Ref_Hyp num="3"/>
+            <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
+            <Ref_Hyp num="6"/>
+            <Ref_Hyp num="7"/>
+            <Goal>
+                <Exp_Comparison op=":">
+                    <Binary_Exp op="&lt;+" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:5,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:6:1,">
+                        <Id value="arr_state" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:5,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:2:1:5:1:1:1,"/>
+                        <Nary_Exp op="{" typref="2">
+                            <Binary_Exp op="|-&gt;" typref="4">
+                                <Id value="ii" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:2:1:5:1:1:2"/>
+                                <Id value="PLACED" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:2:1:5:2:1"/>
+                            </Binary_Exp>
+                        </Nary_Exp>
+                    </Binary_Exp>
+                    <Binary_Exp op="--&gt;" typref="3">
+                        <Binary_Exp op=".." typref="0">
+                            <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:6:2:1:1"/>
+                            <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:6:2:1:2"/>
+                        </Binary_Exp>
+                        <Id value="ORDER_STATE" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:1:2:1:2:3:1:6:2:2"/>
                     </Binary_Exp>
                 </Exp_Comparison>
             </Goal>
@@ -340,6 +630,11 @@
         <Simple_Goal>
             <Tag>Loop variant is positive</Tag>
             <Ref_Hyp num="1"/>
+            <Ref_Hyp num="2"/>
+            <Ref_Hyp num="3"/>
+            <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
+            <Ref_Hyp num="6"/>
             <Goal>
                 <Exp_Comparison op="&lt;=i">
                     <Integer_Literal value="0" typref="1"/>
@@ -354,6 +649,11 @@
             <Tag>Variant is decreasing</Tag>
             <Ref_Hyp num="1"/>
             <Ref_Hyp num="2"/>
+            <Ref_Hyp num="3"/>
+            <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
+            <Ref_Hyp num="6"/>
+            <Ref_Hyp num="7"/>
             <Goal>
                 <Exp_Comparison op="&lt;i">
                     <Binary_Exp op="-i" typref="1">
@@ -373,92 +673,12 @@
         <Simple_Goal>
             <Tag>End of loop</Tag>
             <Ref_Hyp num="1"/>
+            <Ref_Hyp num="2"/>
             <Ref_Hyp num="3"/>
-            <Goal>
-                <Exp_Comparison op=":">
-                    <Id value="arr_id" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:1,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:1:1,"/>
-                    <Binary_Exp op="--&gt;" typref="3">
-                        <Binary_Exp op=".." typref="0">
-                            <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:1:2:1:1"/>
-                            <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:1:2:1:2"/>
-                        </Binary_Exp>
-                        <Id value="NAT" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:1:2:2"/>
-                    </Binary_Exp>
-                </Exp_Comparison>
-            </Goal>
-        </Simple_Goal>
-        <Simple_Goal>
-            <Tag>End of loop</Tag>
-            <Ref_Hyp num="1"/>
-            <Ref_Hyp num="3"/>
-            <Goal>
-                <Exp_Comparison op=":">
-                    <Id value="arr_what" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:2,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:2:1,"/>
-                    <Binary_Exp op="--&gt;" typref="3">
-                        <Binary_Exp op=".." typref="0">
-                            <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:2:2:1:1"/>
-                            <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:2:2:1:2"/>
-                        </Binary_Exp>
-                        <Id value="NAT" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:2:2:2"/>
-                    </Binary_Exp>
-                </Exp_Comparison>
-            </Goal>
-        </Simple_Goal>
-        <Simple_Goal>
-            <Tag>End of loop</Tag>
-            <Ref_Hyp num="1"/>
-            <Ref_Hyp num="3"/>
-            <Goal>
-                <Exp_Comparison op=":">
-                    <Id value="arr_where" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:3,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:3:1,"/>
-                    <Binary_Exp op="--&gt;" typref="3">
-                        <Binary_Exp op=".." typref="0">
-                            <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:3:2:1:1"/>
-                            <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:3:2:1:2"/>
-                        </Binary_Exp>
-                        <Id value="ADDRESS" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:3:2:2"/>
-                    </Binary_Exp>
-                </Exp_Comparison>
-            </Goal>
-        </Simple_Goal>
-        <Simple_Goal>
-            <Tag>End of loop</Tag>
-            <Ref_Hyp num="1"/>
-            <Ref_Hyp num="3"/>
-            <Goal>
-                <Exp_Comparison op=":">
-                    <Id value="arr_who" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:4,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:4:1,"/>
-                    <Binary_Exp op="--&gt;" typref="3">
-                        <Binary_Exp op=".." typref="0">
-                            <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:4:2:1:1"/>
-                            <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:4:2:1:2"/>
-                        </Binary_Exp>
-                        <Id value="USER" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:4:2:2"/>
-                    </Binary_Exp>
-                </Exp_Comparison>
-            </Goal>
-        </Simple_Goal>
-        <Simple_Goal>
-            <Tag>End of loop</Tag>
-            <Ref_Hyp num="1"/>
-            <Ref_Hyp num="3"/>
-            <Goal>
-                <Exp_Comparison op=":">
-                    <Id value="arr_state" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:5,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:5:1,"/>
-                    <Binary_Exp op="--&gt;" typref="3">
-                        <Binary_Exp op=".." typref="0">
-                            <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:5:2:1:1"/>
-                            <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:5:2:1:2"/>
-                        </Binary_Exp>
-                        <Id value="ORDER_STATE" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:5:2:2"/>
-                    </Binary_Exp>
-                </Exp_Comparison>
-            </Goal>
-        </Simple_Goal>
-        <Simple_Goal>
-            <Tag>End of loop</Tag>
-            <Ref_Hyp num="1"/>
-            <Ref_Hyp num="3"/>
+            <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
+            <Ref_Hyp num="6"/>
+            <Ref_Hyp num="8"/>
             <Goal>
                 <Exp_Comparison op=":">
                     <Integer_Literal value="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:6,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:6:1,,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:2:2:1"/>
@@ -469,7 +689,12 @@
         <Simple_Goal>
             <Tag>End of loop</Tag>
             <Ref_Hyp num="1"/>
+            <Ref_Hyp num="2"/>
             <Ref_Hyp num="3"/>
+            <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
+            <Ref_Hyp num="6"/>
+            <Ref_Hyp num="8"/>
             <Goal>
                 <Exp_Comparison op=":">
                     <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:7,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:7:1,,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:8:1:3:2:1"/>
@@ -481,7 +706,7 @@
             </Goal>
         </Simple_Goal>
     </Proof_Obligation>
-    <Proof_Obligation goalHash="206499239544670971">
+    <Proof_Obligation goalHash="1049721083550183796">
         <Tag>Operation_create_order</Tag>
         <Definition name="B definitions"/>
         <Definition name="ctx"/>
@@ -520,20 +745,35 @@
                 <Id value="MAX_ORDERS" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src//Orders.bxml:1:5:1:3:1:4:2"/>
             </Exp_Comparison>
         </Local_Hyp>
+        <Local_Hyp num="5">
+            <Exp_Comparison op="&lt;i">
+                <Id value="active_count" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:7,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:1:1:1,"/>
+                <Id value="MAX_ORDERS" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:1:1:2"/>
+            </Exp_Comparison>
+        </Local_Hyp>
+        <Local_Hyp num="6">
+            <Unary_Pred op="not">
+                <Exp_Comparison op="&lt;i">
+                    <Id value="active_count" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:7,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:1:1:1,"/>
+                    <Id value="MAX_ORDERS" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:1:1:2"/>
+                </Exp_Comparison>
+            </Unary_Pred>
+        </Local_Hyp>
         <Simple_Goal>
             <Tag>Refinement is correct</Tag>
             <Ref_Hyp num="1"/>
             <Ref_Hyp num="2"/>
             <Ref_Hyp num="3"/>
             <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
             <Goal>
                 <Exp_Comparison op=":">
                     <Binary_Exp op="&lt;+" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:1,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:1:1,">
-                        <Id value="arr_id" suffix="1" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:1,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:1:1:1,"/>
+                        <Id value="arr_id" suffix="1" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:1,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:2:1:1:1:1:1,"/>
                         <Nary_Exp op="{" typref="2">
                             <Binary_Exp op="|-&gt;" typref="4">
-                                <Id value="active_count" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:7,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:1:1:2,"/>
-                                <Id value="next_id" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:6,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:2:1,"/>
+                                <Id value="active_count" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:7,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:2:1:1:1:1:2,"/>
+                                <Id value="next_id" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:6,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:2:1:1:2:1,"/>
                             </Binary_Exp>
                         </Nary_Exp>
                     </Binary_Exp>
@@ -553,14 +793,15 @@
             <Ref_Hyp num="2"/>
             <Ref_Hyp num="3"/>
             <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
             <Goal>
                 <Exp_Comparison op=":">
                     <Binary_Exp op="&lt;+" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:2,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:2:1,">
-                        <Id value="arr_what" suffix="1" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:2,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:3:1:1:1,"/>
+                        <Id value="arr_what" suffix="1" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:2,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:2:1:2:1:1:1,"/>
                         <Nary_Exp op="{" typref="2">
                             <Binary_Exp op="|-&gt;" typref="4">
-                                <Id value="active_count" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:7,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:3:1:1:2,"/>
-                                <Id value="prod_qty" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:3:2:1"/>
+                                <Id value="active_count" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:7,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:2:1:2:1:1:2,"/>
+                                <Id value="prod_qty" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:2:1:2:2:1"/>
                             </Binary_Exp>
                         </Nary_Exp>
                     </Binary_Exp>
@@ -580,14 +821,15 @@
             <Ref_Hyp num="2"/>
             <Ref_Hyp num="3"/>
             <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
             <Goal>
                 <Exp_Comparison op=":">
                     <Binary_Exp op="&lt;+" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:3,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:3:1,">
-                        <Id value="arr_where" suffix="1" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:3,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:4:1:1:1,"/>
+                        <Id value="arr_where" suffix="1" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:3,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:2:1:3:1:1:1,"/>
                         <Nary_Exp op="{" typref="2">
                             <Binary_Exp op="|-&gt;" typref="4">
-                                <Id value="active_count" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:7,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:4:1:1:2,"/>
-                                <Id value="aa" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:4:2:1"/>
+                                <Id value="active_count" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:7,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:2:1:3:1:1:2,"/>
+                                <Id value="aa" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:2:1:3:2:1"/>
                             </Binary_Exp>
                         </Nary_Exp>
                     </Binary_Exp>
@@ -607,14 +849,15 @@
             <Ref_Hyp num="2"/>
             <Ref_Hyp num="3"/>
             <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
             <Goal>
                 <Exp_Comparison op=":">
                     <Binary_Exp op="&lt;+" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:4,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:4:1,">
-                        <Id value="arr_who" suffix="1" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:4,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:5:1:1:1,"/>
+                        <Id value="arr_who" suffix="1" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:4,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:2:1:4:1:1:1,"/>
                         <Nary_Exp op="{" typref="2">
                             <Binary_Exp op="|-&gt;" typref="4">
-                                <Id value="active_count" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:7,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:5:1:1:2,"/>
-                                <Id value="uu" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:5:2:1"/>
+                                <Id value="active_count" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:7,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:2:1:4:1:1:2,"/>
+                                <Id value="uu" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:2:1:4:2:1"/>
                             </Binary_Exp>
                         </Nary_Exp>
                     </Binary_Exp>
@@ -634,14 +877,15 @@
             <Ref_Hyp num="2"/>
             <Ref_Hyp num="3"/>
             <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
             <Goal>
                 <Exp_Comparison op=":">
                     <Binary_Exp op="&lt;+" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:5,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:5:1,">
-                        <Id value="arr_state" suffix="1" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:5,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:6:1:1:1,"/>
+                        <Id value="arr_state" suffix="1" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:5,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:2:1:5:1:1:1,"/>
                         <Nary_Exp op="{" typref="2">
                             <Binary_Exp op="|-&gt;" typref="4">
-                                <Id value="active_count" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:7,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:6:1:1:2,"/>
-                                <Id value="PREPARING" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:6:2:1"/>
+                                <Id value="active_count" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:7,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:2:1:5:1:1:2,"/>
+                                <Id value="PREPARING" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:2:1:5:2:1"/>
                             </Binary_Exp>
                         </Nary_Exp>
                     </Binary_Exp>
@@ -661,11 +905,12 @@
             <Ref_Hyp num="2"/>
             <Ref_Hyp num="3"/>
             <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
             <Goal>
                 <Exp_Comparison op=":">
                     <Binary_Exp op="+i" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:6,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:6:1,">
-                        <Id value="next_id" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:6,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:8:2:1:1,"/>
-                        <Integer_Literal value="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:8:2:1:2"/>
+                        <Id value="next_id" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:6,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:2:1:7:2:1:1,"/>
+                        <Integer_Literal value="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:2:1:7:2:1:2"/>
                     </Binary_Exp>
                     <Id value="NAT1" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:6:2"/>
                 </Exp_Comparison>
@@ -677,11 +922,12 @@
             <Ref_Hyp num="2"/>
             <Ref_Hyp num="3"/>
             <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
             <Goal>
                 <Exp_Comparison op=":">
                     <Binary_Exp op="+i" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:7,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:7:1,">
-                        <Id value="active_count" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:7,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:7:2:1:1,"/>
-                        <Integer_Literal value="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:7:2:1:2"/>
+                        <Id value="active_count" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:7,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:2:1:6:2:1:1,"/>
+                        <Integer_Literal value="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:2:2:1:6:2:1:2"/>
                     </Binary_Exp>
                     <Binary_Exp op=".." typref="0">
                         <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:7:2:1"/>
@@ -696,6 +942,21 @@
             <Ref_Hyp num="2"/>
             <Ref_Hyp num="3"/>
             <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
+            <Goal>
+                <Exp_Comparison op="=">
+                    <Id value="next_id" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:1:1,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:6,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:1:2:1,"/>
+                    <Id value="current_ident" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src//Orders.bxml:1:5:1:4:1:1:2:1"/>
+                </Exp_Comparison>
+            </Goal>
+        </Simple_Goal>
+        <Simple_Goal>
+            <Tag>Refinement is correct</Tag>
+            <Ref_Hyp num="1"/>
+            <Ref_Hyp num="2"/>
+            <Ref_Hyp num="3"/>
+            <Ref_Hyp num="4"/>
+            <Ref_Hyp num="6"/>
             <Goal>
                 <Exp_Comparison op="=">
                     <Id value="next_id" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:1:1,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:6,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:1:3:1:1:2:1,"/>
@@ -704,7 +965,7 @@
             </Goal>
         </Simple_Goal>
     </Proof_Obligation>
-    <Proof_Obligation goalHash="11700873834966794225">
+    <Proof_Obligation goalHash="5645722770850994831">
         <Tag>Operation_mark_order_ready</Tag>
         <Definition name="B definitions"/>
         <Definition name="ctx"/>
@@ -756,18 +1017,30 @@
             </Exp_Comparison>
         </Local_Hyp>
         <Local_Hyp num="6">
+            <Exp_Comparison op=":">
+                <Id value="arr_state" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:5,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:3:1:3:1,"/>
+                <Binary_Exp op="--&gt;" typref="3">
+                    <Binary_Exp op=".." typref="0">
+                        <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:3:1:3:2:1:1"/>
+                        <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:3:1:3:2:1:2"/>
+                    </Binary_Exp>
+                    <Id value="ORDER_STATE" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:3:1:3:2:2"/>
+                </Binary_Exp>
+            </Exp_Comparison>
+        </Local_Hyp>
+        <Local_Hyp num="7">
             <Exp_Comparison op="&lt;i">
                 <Id value="ii" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:1:1:1:1"/>
                 <Id value="active_count" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:7,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:1:1:1:2,"/>
             </Exp_Comparison>
         </Local_Hyp>
-        <Local_Hyp num="7">
+        <Local_Hyp num="8">
             <Exp_Comparison op="=">
                 <Id value="found" typref="5" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:1:1:2:1"/>
                 <Boolean_Literal value="FALSE" typref="5" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:1:1:2:2"/>
             </Exp_Comparison>
         </Local_Hyp>
-        <Local_Hyp num="8">
+        <Local_Hyp num="9">
             <Exp_Comparison op="=">
                 <Binary_Exp op="(" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:2:1:2:1:1:1">
                     <Id value="arr_id" suffix="1" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:1,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:2:1:1:2:1:1,"/>
@@ -776,7 +1049,7 @@
                 <Id value="oid" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:2:1:2:1:1:2"/>
             </Exp_Comparison>
         </Local_Hyp>
-        <Local_Hyp num="9">
+        <Local_Hyp num="10">
             <Unary_Pred op="not">
                 <Exp_Comparison op="=">
                     <Binary_Exp op="(" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:2:1:2:1:1:1">
@@ -787,7 +1060,7 @@
                 </Exp_Comparison>
             </Unary_Pred>
         </Local_Hyp>
-        <Local_Hyp num="10">
+        <Local_Hyp num="11">
             <Unary_Pred op="not">
                 <Nary_Pred op="&amp;">
                     <Exp_Comparison op="&lt;i">
@@ -826,6 +1099,7 @@
             <Ref_Hyp num="6"/>
             <Ref_Hyp num="7"/>
             <Ref_Hyp num="8"/>
+            <Ref_Hyp num="9"/>
             <Goal>
                 <Exp_Comparison op=":">
                     <Binary_Exp op="+i" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:3:1:1:1">
@@ -848,7 +1122,40 @@
             <Ref_Hyp num="5"/>
             <Ref_Hyp num="6"/>
             <Ref_Hyp num="7"/>
+            <Ref_Hyp num="8"/>
             <Ref_Hyp num="9"/>
+            <Goal>
+                <Exp_Comparison op=":">
+                    <Binary_Exp op="&lt;+" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:5,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:3:1:3:1,">
+                        <Id value="arr_state" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:5,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:2:1:2:2:1:1:1:1:1,"/>
+                        <Nary_Exp op="{" typref="2">
+                            <Binary_Exp op="|-&gt;" typref="4">
+                                <Id value="ii" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:2:1:2:2:1:1:1:1:2"/>
+                                <Id value="READY" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:2:1:2:2:1:1:2:1"/>
+                            </Binary_Exp>
+                        </Nary_Exp>
+                    </Binary_Exp>
+                    <Binary_Exp op="--&gt;" typref="3">
+                        <Binary_Exp op=".." typref="0">
+                            <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:3:1:3:2:1:1"/>
+                            <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:3:1:3:2:1:2"/>
+                        </Binary_Exp>
+                        <Id value="ORDER_STATE" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:3:1:3:2:2"/>
+                    </Binary_Exp>
+                </Exp_Comparison>
+            </Goal>
+        </Simple_Goal>
+        <Simple_Goal>
+            <Tag>Loop invariant is preserved</Tag>
+            <Ref_Hyp num="1"/>
+            <Ref_Hyp num="2"/>
+            <Ref_Hyp num="3"/>
+            <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
+            <Ref_Hyp num="6"/>
+            <Ref_Hyp num="7"/>
+            <Ref_Hyp num="8"/>
+            <Ref_Hyp num="10"/>
             <Goal>
                 <Exp_Comparison op=":">
                     <Binary_Exp op="+i" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:3:1:1:1">
@@ -869,6 +1176,7 @@
             <Ref_Hyp num="3"/>
             <Ref_Hyp num="4"/>
             <Ref_Hyp num="5"/>
+            <Ref_Hyp num="6"/>
             <Goal>
                 <Exp_Comparison op="&lt;=i">
                     <Integer_Literal value="0" typref="1"/>
@@ -889,6 +1197,7 @@
             <Ref_Hyp num="6"/>
             <Ref_Hyp num="7"/>
             <Ref_Hyp num="8"/>
+            <Ref_Hyp num="9"/>
             <Goal>
                 <Exp_Comparison op="&lt;i">
                     <Binary_Exp op="-i" typref="1">
@@ -914,7 +1223,8 @@
             <Ref_Hyp num="5"/>
             <Ref_Hyp num="6"/>
             <Ref_Hyp num="7"/>
-            <Ref_Hyp num="9"/>
+            <Ref_Hyp num="8"/>
+            <Ref_Hyp num="10"/>
             <Goal>
                 <Exp_Comparison op="&lt;i">
                     <Binary_Exp op="-i" typref="1">
@@ -931,29 +1241,8 @@
                 </Exp_Comparison>
             </Goal>
         </Simple_Goal>
-        <Simple_Goal>
-            <Tag>End of loop</Tag>
-            <Ref_Hyp num="1"/>
-            <Ref_Hyp num="2"/>
-            <Ref_Hyp num="3"/>
-            <Ref_Hyp num="4"/>
-            <Ref_Hyp num="5"/>
-            <Ref_Hyp num="10"/>
-            <Goal>
-                <Exp_Comparison op=":">
-                    <Id value="arr_state" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:5,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:5:1,"/>
-                    <Binary_Exp op="--&gt;" typref="3">
-                        <Binary_Exp op=".." typref="0">
-                            <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:5:2:1:1"/>
-                            <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:5:2:1:2"/>
-                        </Binary_Exp>
-                        <Id value="ORDER_STATE" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:5:2:2"/>
-                    </Binary_Exp>
-                </Exp_Comparison>
-            </Goal>
-        </Simple_Goal>
     </Proof_Obligation>
-    <Proof_Obligation goalHash="10841287095523421298">
+    <Proof_Obligation goalHash="10130340300132200252">
         <Tag>Operation_mark_order_moving</Tag>
         <Definition name="B definitions"/>
         <Definition name="ctx"/>
@@ -1005,18 +1294,30 @@
             </Exp_Comparison>
         </Local_Hyp>
         <Local_Hyp num="6">
+            <Exp_Comparison op=":">
+                <Id value="arr_state" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:5,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:3:1:3:1,"/>
+                <Binary_Exp op="--&gt;" typref="3">
+                    <Binary_Exp op=".." typref="0">
+                        <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:3:1:3:2:1:1"/>
+                        <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:3:1:3:2:1:2"/>
+                    </Binary_Exp>
+                    <Id value="ORDER_STATE" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:3:1:3:2:2"/>
+                </Binary_Exp>
+            </Exp_Comparison>
+        </Local_Hyp>
+        <Local_Hyp num="7">
             <Exp_Comparison op="&lt;i">
                 <Id value="ii" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:1:1:1:1"/>
                 <Id value="active_count" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:7,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:1:1:1:2,"/>
             </Exp_Comparison>
         </Local_Hyp>
-        <Local_Hyp num="7">
+        <Local_Hyp num="8">
             <Exp_Comparison op="=">
                 <Id value="found" typref="5" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:1:1:2:1"/>
                 <Boolean_Literal value="FALSE" typref="5" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:1:1:2:2"/>
             </Exp_Comparison>
         </Local_Hyp>
-        <Local_Hyp num="8">
+        <Local_Hyp num="9">
             <Exp_Comparison op="=">
                 <Binary_Exp op="(" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:2:1:2:1:1:1">
                     <Id value="arr_id" suffix="1" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:1,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:2:1:1:2:1:1,"/>
@@ -1025,7 +1326,7 @@
                 <Id value="oid" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:2:1:2:1:1:2"/>
             </Exp_Comparison>
         </Local_Hyp>
-        <Local_Hyp num="9">
+        <Local_Hyp num="10">
             <Unary_Pred op="not">
                 <Exp_Comparison op="=">
                     <Binary_Exp op="(" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:2:1:2:1:1:1">
@@ -1036,7 +1337,7 @@
                 </Exp_Comparison>
             </Unary_Pred>
         </Local_Hyp>
-        <Local_Hyp num="10">
+        <Local_Hyp num="11">
             <Unary_Pred op="not">
                 <Nary_Pred op="&amp;">
                     <Exp_Comparison op="&lt;i">
@@ -1075,6 +1376,7 @@
             <Ref_Hyp num="6"/>
             <Ref_Hyp num="7"/>
             <Ref_Hyp num="8"/>
+            <Ref_Hyp num="9"/>
             <Goal>
                 <Exp_Comparison op=":">
                     <Binary_Exp op="+i" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:3:1:1:1">
@@ -1097,7 +1399,40 @@
             <Ref_Hyp num="5"/>
             <Ref_Hyp num="6"/>
             <Ref_Hyp num="7"/>
+            <Ref_Hyp num="8"/>
             <Ref_Hyp num="9"/>
+            <Goal>
+                <Exp_Comparison op=":">
+                    <Binary_Exp op="&lt;+" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:5,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:3:1:3:1,">
+                        <Id value="arr_state" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:5,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:2:1:2:2:1:1:1:1:1,"/>
+                        <Nary_Exp op="{" typref="2">
+                            <Binary_Exp op="|-&gt;" typref="4">
+                                <Id value="ii" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:2:1:2:2:1:1:1:1:2"/>
+                                <Id value="MOVING" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:2:1:2:2:1:1:2:1"/>
+                            </Binary_Exp>
+                        </Nary_Exp>
+                    </Binary_Exp>
+                    <Binary_Exp op="--&gt;" typref="3">
+                        <Binary_Exp op=".." typref="0">
+                            <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:3:1:3:2:1:1"/>
+                            <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:3:1:3:2:1:2"/>
+                        </Binary_Exp>
+                        <Id value="ORDER_STATE" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:3:1:3:2:2"/>
+                    </Binary_Exp>
+                </Exp_Comparison>
+            </Goal>
+        </Simple_Goal>
+        <Simple_Goal>
+            <Tag>Loop invariant is preserved</Tag>
+            <Ref_Hyp num="1"/>
+            <Ref_Hyp num="2"/>
+            <Ref_Hyp num="3"/>
+            <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
+            <Ref_Hyp num="6"/>
+            <Ref_Hyp num="7"/>
+            <Ref_Hyp num="8"/>
+            <Ref_Hyp num="10"/>
             <Goal>
                 <Exp_Comparison op=":">
                     <Binary_Exp op="+i" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:3:1:1:1">
@@ -1118,6 +1453,7 @@
             <Ref_Hyp num="3"/>
             <Ref_Hyp num="4"/>
             <Ref_Hyp num="5"/>
+            <Ref_Hyp num="6"/>
             <Goal>
                 <Exp_Comparison op="&lt;=i">
                     <Integer_Literal value="0" typref="1"/>
@@ -1138,6 +1474,7 @@
             <Ref_Hyp num="6"/>
             <Ref_Hyp num="7"/>
             <Ref_Hyp num="8"/>
+            <Ref_Hyp num="9"/>
             <Goal>
                 <Exp_Comparison op="&lt;i">
                     <Binary_Exp op="-i" typref="1">
@@ -1163,7 +1500,8 @@
             <Ref_Hyp num="5"/>
             <Ref_Hyp num="6"/>
             <Ref_Hyp num="7"/>
-            <Ref_Hyp num="9"/>
+            <Ref_Hyp num="8"/>
+            <Ref_Hyp num="10"/>
             <Goal>
                 <Exp_Comparison op="&lt;i">
                     <Binary_Exp op="-i" typref="1">
@@ -1180,29 +1518,8 @@
                 </Exp_Comparison>
             </Goal>
         </Simple_Goal>
-        <Simple_Goal>
-            <Tag>End of loop</Tag>
-            <Ref_Hyp num="1"/>
-            <Ref_Hyp num="2"/>
-            <Ref_Hyp num="3"/>
-            <Ref_Hyp num="4"/>
-            <Ref_Hyp num="5"/>
-            <Ref_Hyp num="10"/>
-            <Goal>
-                <Exp_Comparison op=":">
-                    <Id value="arr_state" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:5,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:5:1,"/>
-                    <Binary_Exp op="--&gt;" typref="3">
-                        <Binary_Exp op=".." typref="0">
-                            <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:5:2:1:1"/>
-                            <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:5:2:1:2"/>
-                        </Binary_Exp>
-                        <Id value="ORDER_STATE" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:5:2:2"/>
-                    </Binary_Exp>
-                </Exp_Comparison>
-            </Goal>
-        </Simple_Goal>
     </Proof_Obligation>
-    <Proof_Obligation goalHash="12417957184261640905">
+    <Proof_Obligation goalHash="4462478815978468344">
         <Tag>Operation_mark_order_delivered</Tag>
         <Definition name="B definitions"/>
         <Definition name="ctx"/>
@@ -1254,18 +1571,30 @@
             </Exp_Comparison>
         </Local_Hyp>
         <Local_Hyp num="6">
+            <Exp_Comparison op=":">
+                <Id value="arr_state" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:5,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:3:1:3:1,"/>
+                <Binary_Exp op="--&gt;" typref="3">
+                    <Binary_Exp op=".." typref="0">
+                        <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:3:1:3:2:1:1"/>
+                        <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:3:1:3:2:1:2"/>
+                    </Binary_Exp>
+                    <Id value="ORDER_STATE" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:3:1:3:2:2"/>
+                </Binary_Exp>
+            </Exp_Comparison>
+        </Local_Hyp>
+        <Local_Hyp num="7">
             <Exp_Comparison op="&lt;i">
                 <Id value="ii" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:1:1:1:1"/>
                 <Id value="active_count" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:7,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:1:1:1:2,"/>
             </Exp_Comparison>
         </Local_Hyp>
-        <Local_Hyp num="7">
+        <Local_Hyp num="8">
             <Exp_Comparison op="=">
                 <Id value="found" typref="5" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:1:1:2:1"/>
                 <Boolean_Literal value="FALSE" typref="5" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:1:1:2:2"/>
             </Exp_Comparison>
         </Local_Hyp>
-        <Local_Hyp num="8">
+        <Local_Hyp num="9">
             <Exp_Comparison op="=">
                 <Binary_Exp op="(" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:2:1:2:1:1:1">
                     <Id value="arr_id" suffix="1" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:1,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:2:1:1:2:1:1,"/>
@@ -1274,7 +1603,7 @@
                 <Id value="oid" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:2:1:2:1:1:2"/>
             </Exp_Comparison>
         </Local_Hyp>
-        <Local_Hyp num="9">
+        <Local_Hyp num="10">
             <Unary_Pred op="not">
                 <Exp_Comparison op="=">
                     <Binary_Exp op="(" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:2:1:2:1:1:1">
@@ -1285,7 +1614,7 @@
                 </Exp_Comparison>
             </Unary_Pred>
         </Local_Hyp>
-        <Local_Hyp num="10">
+        <Local_Hyp num="11">
             <Unary_Pred op="not">
                 <Nary_Pred op="&amp;">
                     <Exp_Comparison op="&lt;i">
@@ -1324,6 +1653,7 @@
             <Ref_Hyp num="6"/>
             <Ref_Hyp num="7"/>
             <Ref_Hyp num="8"/>
+            <Ref_Hyp num="9"/>
             <Goal>
                 <Exp_Comparison op=":">
                     <Binary_Exp op="+i" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:3:1:1:1">
@@ -1346,7 +1676,40 @@
             <Ref_Hyp num="5"/>
             <Ref_Hyp num="6"/>
             <Ref_Hyp num="7"/>
+            <Ref_Hyp num="8"/>
             <Ref_Hyp num="9"/>
+            <Goal>
+                <Exp_Comparison op=":">
+                    <Binary_Exp op="&lt;+" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:5,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:3:1:3:1,">
+                        <Id value="arr_state" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:5,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:2:1:2:2:1:1:1:1:1,"/>
+                        <Nary_Exp op="{" typref="2">
+                            <Binary_Exp op="|-&gt;" typref="4">
+                                <Id value="ii" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:2:1:2:2:1:1:1:1:2"/>
+                                <Id value="DELIVERED" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:2:1:2:2:1:1:2:1"/>
+                            </Binary_Exp>
+                        </Nary_Exp>
+                    </Binary_Exp>
+                    <Binary_Exp op="--&gt;" typref="3">
+                        <Binary_Exp op=".." typref="0">
+                            <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:3:1:3:2:1:1"/>
+                            <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:3:1:3:2:1:2"/>
+                        </Binary_Exp>
+                        <Id value="ORDER_STATE" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:3:1:3:2:2"/>
+                    </Binary_Exp>
+                </Exp_Comparison>
+            </Goal>
+        </Simple_Goal>
+        <Simple_Goal>
+            <Tag>Loop invariant is preserved</Tag>
+            <Ref_Hyp num="1"/>
+            <Ref_Hyp num="2"/>
+            <Ref_Hyp num="3"/>
+            <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
+            <Ref_Hyp num="6"/>
+            <Ref_Hyp num="7"/>
+            <Ref_Hyp num="8"/>
+            <Ref_Hyp num="10"/>
             <Goal>
                 <Exp_Comparison op=":">
                     <Binary_Exp op="+i" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:3:1:1:1">
@@ -1367,6 +1730,7 @@
             <Ref_Hyp num="3"/>
             <Ref_Hyp num="4"/>
             <Ref_Hyp num="5"/>
+            <Ref_Hyp num="6"/>
             <Goal>
                 <Exp_Comparison op="&lt;=i">
                     <Integer_Literal value="0" typref="1"/>
@@ -1387,6 +1751,7 @@
             <Ref_Hyp num="6"/>
             <Ref_Hyp num="7"/>
             <Ref_Hyp num="8"/>
+            <Ref_Hyp num="9"/>
             <Goal>
                 <Exp_Comparison op="&lt;i">
                     <Binary_Exp op="-i" typref="1">
@@ -1412,7 +1777,8 @@
             <Ref_Hyp num="5"/>
             <Ref_Hyp num="6"/>
             <Ref_Hyp num="7"/>
-            <Ref_Hyp num="9"/>
+            <Ref_Hyp num="8"/>
+            <Ref_Hyp num="10"/>
             <Goal>
                 <Exp_Comparison op="&lt;i">
                     <Binary_Exp op="-i" typref="1">
@@ -1425,27 +1791,6 @@
                     <Binary_Exp op="-i" typref="1">
                         <Id value="active_count" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:7,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:4:1:1,"/>
                         <Id value="ii" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:4:1:2"/>
-                    </Binary_Exp>
-                </Exp_Comparison>
-            </Goal>
-        </Simple_Goal>
-        <Simple_Goal>
-            <Tag>End of loop</Tag>
-            <Ref_Hyp num="1"/>
-            <Ref_Hyp num="2"/>
-            <Ref_Hyp num="3"/>
-            <Ref_Hyp num="4"/>
-            <Ref_Hyp num="5"/>
-            <Ref_Hyp num="10"/>
-            <Goal>
-                <Exp_Comparison op=":">
-                    <Id value="arr_state" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:5,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:5:1,"/>
-                    <Binary_Exp op="--&gt;" typref="3">
-                        <Binary_Exp op=".." typref="0">
-                            <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:5:2:1:1"/>
-                            <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:5:2:1:2"/>
-                        </Binary_Exp>
-                        <Id value="ORDER_STATE" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:7:1:5:2:2"/>
                     </Binary_Exp>
                 </Exp_Comparison>
             </Goal>
@@ -2422,7 +2767,7 @@
             </Goal>
         </Simple_Goal>
     </Proof_Obligation>
-    <Proof_Obligation goalHash="7955843133468320424">
+    <Proof_Obligation goalHash="14123547206495973770">
         <Tag>WellDefinedness_mark_order_ready</Tag>
         <Definition name="B definitions"/>
         <Definition name="ctx"/>
@@ -2474,12 +2819,24 @@
             </Exp_Comparison>
         </Local_Hyp>
         <Local_Hyp num="3">
+            <Exp_Comparison op=":">
+                <Id value="arr_state" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:5,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:3:1:3:1,"/>
+                <Binary_Exp op="--&gt;" typref="3">
+                    <Binary_Exp op=".." typref="0">
+                        <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:3:1:3:2:1:1"/>
+                        <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:3:1:3:2:1:2"/>
+                    </Binary_Exp>
+                    <Id value="ORDER_STATE" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:3:1:3:2:2"/>
+                </Binary_Exp>
+            </Exp_Comparison>
+        </Local_Hyp>
+        <Local_Hyp num="4">
             <Exp_Comparison op="&lt;i">
                 <Id value="ii" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:1:1:1:1"/>
                 <Id value="active_count" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:7,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:1:1:1:2,"/>
             </Exp_Comparison>
         </Local_Hyp>
-        <Local_Hyp num="4">
+        <Local_Hyp num="5">
             <Exp_Comparison op="=">
                 <Id value="found" typref="5" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:1:1:2:1"/>
                 <Boolean_Literal value="FALSE" typref="5" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:1:1:2:2"/>
@@ -2491,6 +2848,7 @@
             <Ref_Hyp num="2"/>
             <Ref_Hyp num="3"/>
             <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
             <Goal>
                 <Exp_Comparison op=":">
                     <Id value="ii" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:2:1:1:2:1:2"/>
@@ -2506,6 +2864,7 @@
             <Ref_Hyp num="2"/>
             <Ref_Hyp num="3"/>
             <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
             <Goal>
                 <Exp_Comparison op=":">
                     <Id value="arr_id" suffix="1" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:1,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:2:2:1:2:1:3:2:1:1:2:1:1,"/>
@@ -2521,7 +2880,7 @@
             </Goal>
         </Simple_Goal>
     </Proof_Obligation>
-    <Proof_Obligation goalHash="8559136632821022174">
+    <Proof_Obligation goalHash="16320392081035733932">
         <Tag>WellDefinedness_mark_order_moving</Tag>
         <Definition name="B definitions"/>
         <Definition name="ctx"/>
@@ -2573,12 +2932,24 @@
             </Exp_Comparison>
         </Local_Hyp>
         <Local_Hyp num="3">
+            <Exp_Comparison op=":">
+                <Id value="arr_state" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:5,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:3:1:3:1,"/>
+                <Binary_Exp op="--&gt;" typref="3">
+                    <Binary_Exp op=".." typref="0">
+                        <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:3:1:3:2:1:1"/>
+                        <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:3:1:3:2:1:2"/>
+                    </Binary_Exp>
+                    <Id value="ORDER_STATE" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:3:1:3:2:2"/>
+                </Binary_Exp>
+            </Exp_Comparison>
+        </Local_Hyp>
+        <Local_Hyp num="4">
             <Exp_Comparison op="&lt;i">
                 <Id value="ii" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:1:1:1:1"/>
                 <Id value="active_count" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:7,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:1:1:1:2,"/>
             </Exp_Comparison>
         </Local_Hyp>
-        <Local_Hyp num="4">
+        <Local_Hyp num="5">
             <Exp_Comparison op="=">
                 <Id value="found" typref="5" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:1:1:2:1"/>
                 <Boolean_Literal value="FALSE" typref="5" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:1:1:2:2"/>
@@ -2590,6 +2961,7 @@
             <Ref_Hyp num="2"/>
             <Ref_Hyp num="3"/>
             <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
             <Goal>
                 <Exp_Comparison op=":">
                     <Id value="ii" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:2:1:1:2:1:2"/>
@@ -2605,6 +2977,7 @@
             <Ref_Hyp num="2"/>
             <Ref_Hyp num="3"/>
             <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
             <Goal>
                 <Exp_Comparison op=":">
                     <Id value="arr_id" suffix="1" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:1,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:3:2:1:2:1:3:2:1:1:2:1:1,"/>
@@ -2620,7 +2993,7 @@
             </Goal>
         </Simple_Goal>
     </Proof_Obligation>
-    <Proof_Obligation goalHash="4241925371861076284">
+    <Proof_Obligation goalHash="14890355588325134094">
         <Tag>WellDefinedness_mark_order_delivered</Tag>
         <Definition name="B definitions"/>
         <Definition name="ctx"/>
@@ -2672,12 +3045,24 @@
             </Exp_Comparison>
         </Local_Hyp>
         <Local_Hyp num="3">
+            <Exp_Comparison op=":">
+                <Id value="arr_state" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:5,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:3:1:3:1,"/>
+                <Binary_Exp op="--&gt;" typref="3">
+                    <Binary_Exp op=".." typref="0">
+                        <Integer_Literal value="0" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:3:1:3:2:1:1"/>
+                        <Id value="max_order_idx" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:3:1:3:2:1:2"/>
+                    </Binary_Exp>
+                    <Id value="ORDER_STATE" typref="0" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:3:1:3:2:2"/>
+                </Binary_Exp>
+            </Exp_Comparison>
+        </Local_Hyp>
+        <Local_Hyp num="4">
             <Exp_Comparison op="&lt;i">
                 <Id value="ii" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:1:1:1:1"/>
                 <Id value="active_count" suffix="1" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:7,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:1:1:1:2,"/>
             </Exp_Comparison>
         </Local_Hyp>
-        <Local_Hyp num="4">
+        <Local_Hyp num="5">
             <Exp_Comparison op="=">
                 <Id value="found" typref="5" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:1:1:2:1"/>
                 <Boolean_Literal value="FALSE" typref="5" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:1:1:2:2"/>
@@ -2689,6 +3074,7 @@
             <Ref_Hyp num="2"/>
             <Ref_Hyp num="3"/>
             <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
             <Goal>
                 <Exp_Comparison op=":">
                     <Id value="ii" typref="1" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:2:1:1:2:1:2"/>
@@ -2704,6 +3090,7 @@
             <Ref_Hyp num="2"/>
             <Ref_Hyp num="3"/>
             <Ref_Hyp num="4"/>
+            <Ref_Hyp num="5"/>
             <Goal>
                 <Exp_Comparison op=":">
                     <Id value="arr_id" suffix="1" typref="2" tag="/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:5:1,/home/jorgelino/Documents/mf-youfood/src/Orders_i.bxml:1:9:4:2:1:2:1:3:2:1:1:2:1:1,"/>

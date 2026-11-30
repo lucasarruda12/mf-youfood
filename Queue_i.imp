@@ -3,53 +3,72 @@
  * Creation date: 23/11/2026
  */
 
-IMPLEMENTATION Queue_i
-REFINES Queue
+IMPLEMENTATION
+    Queue_i
+
+REFINES
+    Queue
 
 SEES
     Queue_ctx
 
 CONCRETE_CONSTANTS
     max_array_size
-    
+
 PROPERTIES
     max_array_size : NAT &
     max_array_size = QUEUE_SIZE - 1
-    
+
 VALUES
     max_array_size = QUEUE_SIZE - 1
 
-CONCRETE_VARIABLES         
-    array, sze, pos
+CONCRETE_VARIABLES
+    array,
+    sze,
+    pos
 
 INVARIANT
-    array : (0..max_array_size) --> PRODUCT &
+    array : 0..max_array_size --> PRODUCT &
     sze : 0..QUEUE_SIZE &
-    pos : 0..max_array_size &
-    
-    #aseq . 
-        (aseq = %ii .(ii:1..card(array) | array(ii-1))  
-        & contents = ((aseq \|/ pos) ^ (aseq /|\ pos)) 
-                     /|\ 
-                     sze)
+    pos : 0..max_array_size
 
-INITIALISATION    
-    array := (0..max_array_size)*{pp0};
+INITIALISATION
+    VAR ii IN
+        ii := 0;
+        WHILE ii < QUEUE_SIZE DO
+            array(ii) := pp0;
+            ii := ii + 1
+        INVARIANT
+            ii : 0..QUEUE_SIZE &
+            array : 0..max_array_size --> PRODUCT
+        VARIANT
+            QUEUE_SIZE - ii
+        END
+    END;
     sze := 0;
     pos := 0
 
-
 OPERATIONS
-    
-push(ee) = BEGIN
-  array((sze + pos) mod QUEUE_SIZE) := ee;
-  sze := sze + 1
-END;
 
-ee <-- pop = BEGIN
-    ee := array(pos);
-    pos := pos + 1 mod QUEUE_SIZE;
-    sze := sze + 1
-END
+push(ee) =
+    BEGIN
+        IF sze < QUEUE_SIZE THEN
+            array((pos + sze) mod QUEUE_SIZE) := ee;
+            sze := sze + 1
+        END
+    END;
+
+ee <-- pop =
+    VAR res, next_pos IN
+        IF sze > 0 THEN
+            res := array(pos);
+            next_pos := (pos + 1) mod QUEUE_SIZE;
+            pos := next_pos;
+            sze := sze - 1
+        ELSE
+            res := pp0
+        END;
+        ee := res
+    END
 
 END

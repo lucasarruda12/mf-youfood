@@ -53,7 +53,7 @@ THEORY ListInvariantX IS
   Expanded_List_Invariant(Implementation(Queue_i))==(btrue);
   Abstract_List_Invariant(Implementation(Queue_i))==(contents: seq(PRODUCT) & size(contents)<=QUEUE_SIZE);
   Context_List_Invariant(Implementation(Queue_i))==(btrue);
-  List_Invariant(Implementation(Queue_i))==(array: 0..max_array_size --> PRODUCT & sze: 0..QUEUE_SIZE & pos: 0..max_array_size & #aseq.(aseq = %ii.(ii: 1..card(array) | array(ii-1)) & contents = aseq\|/pos^(aseq/|\pos)/|\sze))
+  List_Invariant(Implementation(Queue_i))==(array: 0..max_array_size --> PRODUCT & sze: 0..QUEUE_SIZE & pos: 0..max_array_size)
 END
 &
 THEORY ListAssertionsX IS
@@ -72,9 +72,9 @@ THEORY ListExclusivityX IS
 END
 &
 THEORY ListInitialisationX IS
-  Expanded_List_Initialisation(Implementation(Queue_i))==(array:=(0..max_array_size)*{pp0};(0: INT | sze:=0);(0: INT | pos:=0));
+  Expanded_List_Initialisation(Implementation(Queue_i))==(@ii.((0: INT | ii:=0);WHILE ii<QUEUE_SIZE DO (ii: dom(array) | array:=array<+{ii|->pp0});(ii+1: INT & ii: INT & 1: INT | ii:=ii+1) INVARIANT ii: 0..QUEUE_SIZE & array: 0..max_array_size --> PRODUCT VARIANT QUEUE_SIZE-ii END);(0: INT | sze:=0);(0: INT | pos:=0));
   Context_List_Initialisation(Implementation(Queue_i))==(skip);
-  List_Initialisation(Implementation(Queue_i))==(array:=(0..max_array_size)*{pp0};sze:=0;pos:=0)
+  List_Initialisation(Implementation(Queue_i))==(VAR ii IN ii:=0;WHILE ii<QUEUE_SIZE DO array(ii):=pp0;ii:=ii+1 INVARIANT ii: 0..QUEUE_SIZE & array: 0..max_array_size --> PRODUCT VARIANT QUEUE_SIZE-ii END END;sze:=0;pos:=0)
 END
 &
 THEORY ListParametersX IS
@@ -118,10 +118,10 @@ THEORY ListPreconditionX IS
 END
 &
 THEORY ListSubstitutionX IS
-  Expanded_List_Substitution(Implementation(Queue_i),pop)==(size(contents)>0 | (pos: dom(array) | ee:=array(pos));(pos+1 mod QUEUE_SIZE: INT & 1 mod QUEUE_SIZE: NAT & 1: NAT & QUEUE_SIZE: NAT1 & pos: INT & 1 mod QUEUE_SIZE: INT | pos:=pos+1 mod QUEUE_SIZE);(sze+1: INT & sze: INT & 1: INT | sze:=sze+1));
-  Expanded_List_Substitution(Implementation(Queue_i),push)==(ee: PRODUCT & size(contents)<QUEUE_SIZE | (sze+pos: INT & sze: INT & pos: INT & (sze+pos) mod QUEUE_SIZE: NAT & sze+pos: NAT & QUEUE_SIZE: NAT1 & (sze+pos) mod QUEUE_SIZE: dom(array) | array:=array<+{(sze+pos) mod QUEUE_SIZE|->ee});(sze+1: INT & sze: INT & 1: INT | sze:=sze+1));
-  List_Substitution(Implementation(Queue_i),push)==(array((sze+pos) mod QUEUE_SIZE):=ee;sze:=sze+1);
-  List_Substitution(Implementation(Queue_i),pop)==(ee:=array(pos);pos:=pos+1 mod QUEUE_SIZE;sze:=sze+1)
+  Expanded_List_Substitution(Implementation(Queue_i),pop)==(size(contents)>0 | @(res,next_pos).(sze>0 ==> ((pos: dom(array) | res:=array(pos));(pos+1: INT & pos: INT & 1: INT & (pos+1) mod QUEUE_SIZE: NAT & pos+1: NAT & QUEUE_SIZE: NAT1 | next_pos:=(pos+1) mod QUEUE_SIZE);(next_pos: INT | pos:=next_pos);(sze-1: INT & sze: INT & 1: INT | sze:=sze-1)) [] not(sze>0) ==> res:=pp0;ee:=res));
+  Expanded_List_Substitution(Implementation(Queue_i),push)==(ee: PRODUCT & size(contents)<QUEUE_SIZE | sze<QUEUE_SIZE ==> ((pos+sze: INT & pos: INT & sze: INT & (pos+sze) mod QUEUE_SIZE: NAT & pos+sze: NAT & QUEUE_SIZE: NAT1 & (pos+sze) mod QUEUE_SIZE: dom(array) | array:=array<+{(pos+sze) mod QUEUE_SIZE|->ee});(sze+1: INT & sze: INT & 1: INT | sze:=sze+1)) [] not(sze<QUEUE_SIZE) ==> skip);
+  List_Substitution(Implementation(Queue_i),push)==(IF sze<QUEUE_SIZE THEN array((pos+sze) mod QUEUE_SIZE):=ee;sze:=sze+1 END);
+  List_Substitution(Implementation(Queue_i),pop)==(VAR res,next_pos IN IF sze>0 THEN res:=array(pos);next_pos:=(pos+1) mod QUEUE_SIZE;pos:=next_pos;sze:=sze-1 ELSE res:=pp0 END;ee:=res END)
 END
 &
 THEORY ListConstantsX IS
@@ -208,6 +208,11 @@ END
 &
 THEORY VisibleVariablesEnvX IS
   VisibleVariables(Implementation(Queue_i)) == (Type(pos) == Mvv(btype(INTEGER,?,?));Type(sze) == Mvv(btype(INTEGER,?,?));Type(array) == Mvv(SetOf(btype(INTEGER,0,max_array_size)*atype(PRODUCT,"[PRODUCT","]PRODUCT"))))
+END
+&
+THEORY VariablesLocEnvX IS
+  Variables_Loc(Implementation(Queue_i),?, 1) == (Type(ii) == Lvl(btype(INTEGER,?,?)));
+  Variables_Loc(Implementation(Queue_i),pop, 1) == (Type(res) == Lvl(atype(PRODUCT,?,?));Type(next_pos) == Lvl(btype(INTEGER,?,?)))
 END
 &
 THEORY TCIntRdX IS

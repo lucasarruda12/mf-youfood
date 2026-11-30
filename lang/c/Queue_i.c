@@ -19,10 +19,15 @@ static int32_t Queue__pos;
 void Queue__INITIALISATION(void)
 {
     
-    unsigned int i = 0;
-    for(i = 0; i <= Queue__max_array_size;i++)
     {
-        Queue__array[i] = Queue_ctx__pp0;
+        int32_t ii;
+        
+        ii = 0;
+        while((ii) < (Queue_ctx__QUEUE_SIZE))
+        {
+            Queue__array[ii] = Queue_ctx__pp0;
+            ii = ii+1;
+        }
     }
     Queue__sze = 0;
     Queue__pos = 0;
@@ -32,14 +37,29 @@ void Queue__INITIALISATION(void)
 
 void Queue__push(Queue_ctx__PRODUCT ee)
 {
-    Queue__array[(Queue__sze+Queue__pos) % Queue_ctx__QUEUE_SIZE] = ee;
-    Queue__sze = Queue__sze+1;
+    if((Queue__sze) < (Queue_ctx__QUEUE_SIZE))
+    {
+        Queue__array[(Queue__pos+Queue__sze) % Queue_ctx__QUEUE_SIZE] = ee;
+        Queue__sze = Queue__sze+1;
+    }
 }
 
 void Queue__pop(Queue_ctx__PRODUCT *ee)
 {
-    (*ee) = Queue__array[Queue__pos];
-    Queue__pos = Queue__pos+1;
-    Queue__sze = Queue__sze+1;
+    Queue_ctx__PRODUCT res;
+    int32_t next_pos;
+    
+    if((Queue__sze) > (0))
+    {
+        res = Queue__array[Queue__pos];
+        next_pos = (Queue__pos+1) % Queue_ctx__QUEUE_SIZE;
+        Queue__pos = next_pos;
+        Queue__sze = Queue__sze-1;
+    }
+    else
+    {
+        res = Queue_ctx__pp0;
+    }
+    (*ee) = res;
 }
 
