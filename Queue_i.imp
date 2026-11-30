@@ -28,7 +28,7 @@ CONCRETE_VARIABLES
     pos
 
 INVARIANT
-    array : 0..max_array_size --> PRODUCT &
+    array : 0..max_array_size --> NAT &
     sze : 0..QUEUE_SIZE &
     pos : 0..max_array_size
 

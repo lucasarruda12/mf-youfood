@@ -10,14 +10,14 @@ SEES
 
 VARIABLES         contents
 
-INVARIANT         contents : seq(PRODUCT) & size(contents) <= QUEUE_SIZE
+INVARIANT         contents : seq(NAT) & size(contents) <= QUEUE_SIZE
 
 INITIALISATION    contents := <>
 
 OPERATIONS
 
 push(ee) =
-  PRE ee : PRODUCT & size(contents) < QUEUE_SIZE
+  PRE ee : NAT & size(contents) < QUEUE_SIZE
   THEN contents := contents <- ee
   END;
 

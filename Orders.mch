@@ -9,6 +9,9 @@ SEES
     Context,
     Queue_ctx
 
+// INCLUDES
+//   Queue
+
 VARIABLES
     what,
     where,
@@ -51,6 +54,7 @@ oid <-- create_order(prod_qty, aa, uu) =
     who := who \/ {current_ident |-> uu} ||
     order_state := order_state \/ {current_ident |-> PREPARING} ||
     current_ident := current_ident + 1
+    // push na queue com o current_ident
   END;
 
 mark_order_ready(oid) =
