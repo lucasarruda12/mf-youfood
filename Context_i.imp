@@ -12,6 +12,7 @@ SEES
     Queue_ctx
 
 VALUES
+    PRODUCTS = NAT; // todo: corrigir isso
     MAX_ORDERS = 30;
     MAX_STORAGE = 10;
     DRIVERS = 5;
