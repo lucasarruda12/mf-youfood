@@ -1,1 +1,0 @@
-﻿Flag(FileOn("Queue_i.pmi.res")) & Set(toto | PRODUCT: FIN(INTEGER) & not(PRODUCT = {}) & pp0: PRODUCT & max_array_size: NAT & 0 = -1+QUEUE_SIZE-max_array_size & max_array_size = QUEUE_SIZE-1 & max_array_size: INTEGER & 0<=max_array_size & max_array_size<=2147483647 & contents: NATURAL-{0} +-> PRODUCT & contents: seq(PRODUCT) => array$1: FIN((0..max_array_size)*PRODUCT))
