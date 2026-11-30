@@ -40,7 +40,7 @@ INITIALISATION
             ii := ii + 1
         INVARIANT
             ii : 0..QUEUE_SIZE &
-            array : 0..max_array_size --> PRODUCT
+            array : 0..max_array_size --> NAT
         VARIANT
             QUEUE_SIZE - ii
         END
