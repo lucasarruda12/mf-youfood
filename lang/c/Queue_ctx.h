@@ -8,14 +8,14 @@ extern "C" {
 #endif /* __cplusplus */
 
 
-#define Queue_ctx__PRODUCT__max 10
+/* TODO : #define Queue_ctx__PRODUCT__max */
 /* Clause SETS */
 typedef int Queue_ctx__PRODUCT;
 
 /* Clause CONCRETE_CONSTANTS */
 /* Basic constants */
-#define Queue_ctx__QUEUE_SIZE 30
-#define Queue_ctx__pp0 3
+/* TO DO: #define Queue_ctx__QUEUE_SIZE */
+/* TO DO: #define Queue_ctx__pp0 */
 /* Array and record constants */
 
 

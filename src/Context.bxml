@@ -11,6 +11,39 @@
 <Name>Queue_ctx</Name>
 </Referenced_Machine>
 </Sees>
+<Sets>
+<Attr>
+<Pos l='11' c='1' s='4'/>
+</Attr>
+<Set>
+<Id value='PRODUCTS' typref='4'>
+<Attr>
+<Pos l='12' c='5' s='8'/>
+</Attr>
+</Id>
+</Set>
+<Set>
+<Id value='ADRESS' typref='5'>
+<Attr>
+<Pos l='13' c='5' s='6'/>
+</Attr>
+</Id>
+</Set>
+<Set>
+<Id value='USER' typref='6'>
+<Attr>
+<Pos l='14' c='5' s='4'/>
+</Attr>
+</Id>
+</Set>
+<Set>
+<Id value='ORDER_STATE' typref='7'>
+<Attr>
+<Pos l='15' c='5' s='11'/>
+</Attr>
+</Id>
+</Set>
+</Sets>
 <Initialisation>
 <Skip/>
 </Initialisation>
@@ -31,6 +64,26 @@
 <Unary_Exp op='POW'>
 <Id value='INTEGER'/>
 </Unary_Exp>
+</Unary_Exp>
+</Type>
+<Type id='4'>
+<Unary_Exp op='POW'>
+<Id value='PRODUCTS'/>
+</Unary_Exp>
+</Type>
+<Type id='5'>
+<Unary_Exp op='POW'>
+<Id value='ADRESS'/>
+</Unary_Exp>
+</Type>
+<Type id='6'>
+<Unary_Exp op='POW'>
+<Id value='USER'/>
+</Unary_Exp>
+</Type>
+<Type id='7'>
+<Unary_Exp op='POW'>
+<Id value='ORDER_STATE'/>
 </Unary_Exp>
 </Type>
 </TypeInfos>

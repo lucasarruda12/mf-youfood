@@ -8,4 +8,10 @@ MACHINE
 SEES
     Queue_ctx
 
+SETS
+    PRODUCTS ;
+    ADRESS ;
+    USER ;
+    ORDER_STATE
+
 END

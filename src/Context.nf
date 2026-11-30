@@ -118,16 +118,20 @@ THEORY ListConstantsX IS
 END
 &
 THEORY ListSetsX IS
+  Set_Definition(Machine(Context),PRODUCTS)==(?);
   Context_List_Enumerated(Machine(Context))==(?);
   Context_List_Defered(Machine(Context))==(PRODUCT);
   Context_List_Sets(Machine(Context))==(PRODUCT);
-  List_Valuable_Sets(Machine(Context))==(?);
+  List_Valuable_Sets(Machine(Context))==(PRODUCTS,ADRESS,USER,ORDER_STATE);
   Inherited_List_Enumerated(Machine(Context))==(?);
   Inherited_List_Defered(Machine(Context))==(?);
   Inherited_List_Sets(Machine(Context))==(?);
   List_Enumerated(Machine(Context))==(?);
-  List_Defered(Machine(Context))==(?);
-  List_Sets(Machine(Context))==(?)
+  List_Defered(Machine(Context))==(PRODUCTS,ADRESS,USER,ORDER_STATE);
+  List_Sets(Machine(Context))==(PRODUCTS,ADRESS,USER,ORDER_STATE);
+  Set_Definition(Machine(Context),ADRESS)==(?);
+  Set_Definition(Machine(Context),USER)==(?);
+  Set_Definition(Machine(Context),ORDER_STATE)==(?)
 END
 &
 THEORY ListHiddenConstantsX IS
@@ -141,7 +145,7 @@ THEORY ListPropertiesX IS
   Abstract_List_Properties(Machine(Context))==(btrue);
   Context_List_Properties(Machine(Context))==(QUEUE_SIZE: NAT & pp0: PRODUCT & QUEUE_SIZE>=1 & PRODUCT: FIN(INTEGER) & not(PRODUCT = {}));
   Inherited_List_Properties(Machine(Context))==(btrue);
-  List_Properties(Machine(Context))==(btrue)
+  List_Properties(Machine(Context))==(PRODUCTS: FIN(INTEGER) & not(PRODUCTS = {}) & ADRESS: FIN(INTEGER) & not(ADRESS = {}) & USER: FIN(INTEGER) & not(USER = {}) & ORDER_STATE: FIN(INTEGER) & not(ORDER_STATE = {}))
 END
 &
 THEORY ListSeenInfoX IS
@@ -158,7 +162,7 @@ END
 THEORY ListANYVarX END
 &
 THEORY ListOfIdsX IS
-  List_Of_Ids(Machine(Context)) == (? | ? | ? | ? | ? | ? | seen(Machine(Queue_ctx)) | ? | Context);
+  List_Of_Ids(Machine(Context)) == (PRODUCTS,ADRESS,USER,ORDER_STATE | ? | ? | ? | ? | ? | seen(Machine(Queue_ctx)) | ? | Context);
   List_Of_HiddenCst_Ids(Machine(Context)) == (? | ?);
   List_Of_VisibleCst_Ids(Machine(Context)) == (?);
   List_Of_VisibleVar_Ids(Machine(Context)) == (? | ?);
@@ -168,6 +172,10 @@ THEORY ListOfIdsX IS
   List_Of_VisibleCst_Ids(Machine(Queue_ctx)) == (QUEUE_SIZE,pp0);
   List_Of_VisibleVar_Ids(Machine(Queue_ctx)) == (? | ?);
   List_Of_Ids_SeenBNU(Machine(Queue_ctx)) == (?: ?)
+END
+&
+THEORY SetsEnvX IS
+  Sets(Machine(Context)) == (Type(PRODUCTS) == Cst(SetOf(atype(PRODUCTS,"[PRODUCTS","]PRODUCTS")));Type(ADRESS) == Cst(SetOf(atype(ADRESS,"[ADRESS","]ADRESS")));Type(USER) == Cst(SetOf(atype(USER,"[USER","]USER")));Type(ORDER_STATE) == Cst(SetOf(atype(ORDER_STATE,"[ORDER_STATE","]ORDER_STATE"))))
 END
 &
 THEORY TCIntRdX IS
