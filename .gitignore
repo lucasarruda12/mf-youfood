@@ -1,2 +1,6 @@
 lang/
 src/
+*.c
+*.o
+*.rmf
+*.rs

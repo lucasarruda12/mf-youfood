@@ -8,9 +8,9 @@ MACHINE
 SEES
     Context,
     Queue_ctx
-
-// INCLUDES
-//   Queue
+    
+INCLUDES
+    Queue
 
 VARIABLES
     what,
@@ -31,6 +31,9 @@ INVARIANT
     dom(who) = dom(order_state) &
     card(order_state) <= MAX_ORDERS &
     !(oid).(oid : dom(order_state) => oid < current_ident)
+
+PROMOTES
+    get_size, get_element
 
 INITIALISATION
     what := {} ||
@@ -53,8 +56,8 @@ oid <-- create_order(prod_qty, aa, uu) =
     where := where \/ {current_ident |-> aa} ||
     who := who \/ {current_ident |-> uu} ||
     order_state := order_state \/ {current_ident |-> PREPARING} ||
-    current_ident := current_ident + 1
-    // push na queue com o current_ident
+    current_ident := current_ident + 1 ||
+    push(current_ident)
   END;
 
 mark_order_ready(oid) =
@@ -117,6 +120,27 @@ ex <-- order_exists(oid) =
     ELSE
       ex := FALSE
     END
-  END
+  END;
+  
+pps, aa, uu, ss <-- get_info(oid) =
+    PRE
+        oid : NAT &
+        oid : dom(order_state)
+    THEN
+        aa := where(oid) ||
+        uu := who(oid) ||
+        pps := what(oid) ||
+        ss := order_state(oid)
+     END;
+  
+    
+ff <-- is_full =
+    BEGIN
+        IF size(contents) < MAX_ORDERS THEN
+            ff := FALSE
+        ELSE
+            ff := TRUE
+        END
+    END
 
 END

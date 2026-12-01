@@ -1,2 +1,2 @@
 build:
-	gcc -I./lang/c ./ui/main.c ./lang/c/*.c -o youfood -lncurses
+	gcc -I./lang/c ./lang/c/* ./ui/main.c  -o youfood -lncurses
