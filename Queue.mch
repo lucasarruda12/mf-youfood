@@ -24,7 +24,21 @@ push(ee) =
 ee <-- pop =
   PRE size(contents) > 0
   THEN ee := first(contents) || contents := tail(contents)
-  END
+  END;
+  
+ss <-- get_size =
+    BEGIN
+        ss := size(contents)
+    END;
+
+ee <-- get_element(ii) =
+    PRE
+        ii : NAT &
+        ii > 0 &
+        ii < size(contents)
+    THEN
+        ee := contents(ii)
+    END
 
 
 END

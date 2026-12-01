@@ -36,7 +36,7 @@ INITIALISATION
     VAR ii IN
         ii := 0;
         WHILE ii < QUEUE_SIZE DO
-            array(ii) := pp0;
+            array(ii) := 0;
             ii := ii + 1
         INVARIANT
             ii : 0..QUEUE_SIZE &
@@ -66,9 +66,19 @@ ee <-- pop =
             pos := next_pos;
             sze := sze - 1
         ELSE
-            res := pp0
+            res := 0
         END;
         ee := res
+    END;
+
+ss <-- get_size =
+    BEGIN
+        ss := sze        
+    END;
+    
+ee <-- get_element(ii) =
+    BEGIN
+        ee := array(ii)
     END
 
 END

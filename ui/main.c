@@ -1,6 +1,8 @@
 #include <ncurses.h>
 #include <stdlib.h>
 #include <string.h>
+#include "Top.h"
+#include "Error.h"
 
 #define MAX_ORDERS 20
 #define MAX_DRIVERS 10
@@ -67,7 +69,8 @@ void draw_box_with_title(WINDOW *win, const char *title, int color_pair) {
     wattroff(win, COLOR_PAIR(color_pair));
 }
 
-void render_queue(WINDOW *win, Order queue[], int count, int selected_idx) {
+
+void render_queue(WINDOW *win, int selected_idx) {
     werase(win);
     draw_box_with_title(win, "ACTIVE ORDER QUEUE (Use Left/Right Arrows)", 1);
 
@@ -76,13 +79,26 @@ void render_queue(WINDOW *win, Order queue[], int count, int selected_idx) {
     int y = max_y / 2;
     int x = 3;
 
-    for (int i = 0; i < count; i++) {
+    Error__ERROR ok;
+    int32_t q_size = 0;
+    Top__get_queue_size(&ok, &q_size);
+    if (ok != Error__OK) { // Check exact enum constant name in Error.h (e.g. Error__Ok or Error__OK)
+        wrefresh(win);
+        return;
+    }
+
+    for (int32_t i = 1; i <= q_size; i++) {
+        int32_t order_id = 0;
+        Top__get_queue_element(i, &ok, &order_id);
+
+        if (ok != Error__OK) continue;
+
         char label[32];
-        snprintf(label, sizeof(label), " #%d (%dm) ", queue[i].id, queue[i].minutes_elapsed);
+        snprintf(label, sizeof(label), " #%d ", order_id);
 
-        if (x + (int)strlen(label) >= max_x - 2) break; // Prevent horizontal overflow
+        if (x + (int)strlen(label) >= max_x - 2) break;
 
-        if (i == selected_idx) {
+        if ((i - 1) == selected_idx) {
             wattron(win, A_REVERSE | A_BOLD | COLOR_PAIR(2));
             mvwprintw(win, y, x, "%s", label);
             wattroff(win, A_REVERSE | A_BOLD | COLOR_PAIR(2));
@@ -93,6 +109,7 @@ void render_queue(WINDOW *win, Order queue[], int count, int selected_idx) {
     }
     wrefresh(win);
 }
+
 
 void render_details(WINDOW *win, Order *ord) {
     werase(win);
@@ -205,6 +222,7 @@ int main() {
     int q_count = 0, l_count = 0, d_count = 0;
 
     init_sample_data(queue, &q_count, late, &l_count, drivers, &d_count);
+    Top__INITIALISATION();
 
     // Initialize ncurses
     initscr();
@@ -263,7 +281,7 @@ int main() {
         }
 
         // Render all panes
-        render_queue(win_queue, queue, q_count, selected_idx);
+        render_queue(win_queue, selected_idx);
         render_details(win_details, q_count > 0 ? &queue[selected_idx] : NULL);
         render_late(win_late, late, l_count);
         render_drivers(win_drivers, drivers, d_count);
