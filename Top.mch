@@ -2,59 +2,71 @@
  * Author: 
  * Creation date: 11/29/26
  */
+ 
 MACHINE
     Top
     
 SEES
     Context,
     Error
+    
+INCLUDES
+    Orders
 
 OPERATIONS
 
-ee <-- make_request(pps, aa, uu) =
+ee, ii <-- make_request(pps, aa, uu) =
     PRE
-        pps : PRODUCTS &
+        pps : NAT &
         aa : ADDRESS &
         uu : USER
     THEN
-        ee := NotImplemented
+        IF card(order_state) < MAX_ORDERS
+        THEN
+            ii <-- create_order(pps, aa, uu) ||
+            ee := OK
+        ELSE
+            ii := 0 ||
+            ee := QueueIsFull
+        END
     END;
-    
-ee <-- ready_order(ii) =
+
+ee, pps, aa, uu, ss <-- get_order_info(ii) =
     PRE
         ii : NAT
     THEN
-        ee := NotImplemented
+        IF ii : dom(order_state) THEN
+            pps, aa, uu, ss <-- get_info(ii) ||
+            ee := OK
+        ELSE
+            aa  := default_addr||
+            uu  := default_user ||
+            pps := 0 ||
+            ss  := READY ||
+            ee := InvalidOrderNumber
+        END
+     END;
+            
+        
+    
+ok, ss <-- get_queue_size =
+    BEGIN
+        ss <-- get_size ||
+        ok := OK
     END;
 
-ee <-- assign_order(ii, dd) =
+ok, ee <-- get_queue_element(ii) =
     PRE
-        ii : NAT &
-        dd : NAT
+        ii : NAT
     THEN
-        ee := NotImplemented
-    END;
-
-ee <-- send_driver(dd) =
-    PRE
-        dd : NAT
-    THEN
-        ee := NotImplemented
-    END;
-
-ee <-- deliver_order(ii, dd) =
-    PRE
-        ii : NAT &
-        dd : NAT
-    THEN
-        ee := NotImplemented
-    END;
-
-ee <-- driver_return(dd) =
-    PRE
-        dd : NAT
-    THEN
-        ee := NotImplemented
+        IF ii > 0 &
+           ii < size(contents)
+        THEN
+            ee <-- get_element(ii) ||
+            ok := OK
+        ELSE
+            ee := 0 ||
+            ok := OutOfBounds
+        END
     END
-
 END

@@ -1,0 +1,10 @@
+/* Error_i
+ * Author: 
+ * Creation date: 12/1/26
+ */
+
+IMPLEMENTATION Error_i
+REFINES Error
+
+
+ END

@@ -1,6 +1,11 @@
 #include <ncurses.h>
 #include <stdlib.h>
 #include <string.h>
+#include "Top.h"
+#include "Error.h"
+#include "Context.h"
+#include "Error.h"
+#include "Top.h"
 
 #define MAX_ORDERS 20
 #define MAX_DRIVERS 10
@@ -30,7 +35,6 @@ typedef struct {
     Order bag[3];
     int bag_count;
 } Driver;
-
 // --- Sample Data Initialization ---
 
 void init_sample_data(Order queue[], int *q_count, Order late[], int *l_count, Driver drivers[], int *d_count) {
@@ -67,7 +71,8 @@ void draw_box_with_title(WINDOW *win, const char *title, int color_pair) {
     wattroff(win, COLOR_PAIR(color_pair));
 }
 
-void render_queue(WINDOW *win, Order queue[], int count, int selected_idx) {
+
+void render_queue(WINDOW *win, int selected_idx) {
     werase(win);
     draw_box_with_title(win, "ACTIVE ORDER QUEUE (Use Left/Right Arrows)", 1);
 
@@ -76,13 +81,26 @@ void render_queue(WINDOW *win, Order queue[], int count, int selected_idx) {
     int y = max_y / 2;
     int x = 3;
 
-    for (int i = 0; i < count; i++) {
+    Error__ERROR ok;
+    int32_t q_size = 0;
+    Top__get_queue_size(&ok, &q_size);
+    if (ok != Error__OK) { // Check exact enum constant name in Error.h (e.g. Error__Ok or Error__OK)
+        wrefresh(win);
+        return;
+    }
+
+    for (int32_t i = 1; i <= q_size; i++) {
+        int32_t order_id = 0;
+        Top__get_queue_element(i, &ok, &order_id);
+
+        if (ok != Error__OK) continue;
+
         char label[32];
-        snprintf(label, sizeof(label), " #%d (%dm) ", queue[i].id, queue[i].minutes_elapsed);
+        snprintf(label, sizeof(label), " #%d ", order_id);
 
-        if (x + (int)strlen(label) >= max_x - 2) break; // Prevent horizontal overflow
+        if (x + (int)strlen(label) >= max_x - 2) break;
 
-        if (i == selected_idx) {
+        if ((i - 1) == selected_idx) {
             wattron(win, A_REVERSE | A_BOLD | COLOR_PAIR(2));
             mvwprintw(win, y, x, "%s", label);
             wattroff(win, A_REVERSE | A_BOLD | COLOR_PAIR(2));
@@ -93,6 +111,7 @@ void render_queue(WINDOW *win, Order queue[], int count, int selected_idx) {
     }
     wrefresh(win);
 }
+
 
 void render_details(WINDOW *win, Order *ord) {
     werase(win);
@@ -196,15 +215,160 @@ void render_drivers(WINDOW *win, Driver drivers[], int count) {
     wrefresh(win);
 }
 
+// Map your Context.h enum constants to readable labels for the TUI selector
+typedef struct {
+    Context__USER val;
+    const char *label;
+} UserOption;
+
+typedef struct {
+    Context__ADDRESS val;
+    const char *label;
+} AddressOption;
+
+// Replace these entries with the exact enum constants generated in ./lang/c/Context.h
+static const UserOption USER_OPTIONS[] = {
+    { Context__default_user, "Default User" },
+    // { Context__alice,     "Alice" },
+    // { Context__bob,       "Bob" },
+};
+static const int NUM_USERS = sizeof(USER_OPTIONS) / sizeof(USER_OPTIONS[0]);
+
+static const AddressOption ADDR_OPTIONS[] = {
+    { Context__default_addr, "Default Address" },
+    // { Context__addr_1,    "742 Evergreen Terrace" },
+    // { Context__addr_2,    "123 Maple Street" },
+};
+static const int NUM_ADDRS = sizeof(ADDR_OPTIONS) / sizeof(ADDR_OPTIONS[0]);
+
+void open_new_order_modal(void) {
+    int max_y, max_x;
+    getmaxyx(stdscr, max_y, max_x);
+
+    int modal_h = 14;
+    int modal_w = 54;
+    if (modal_w > max_x - 4) modal_w = max_x - 4;
+    if (modal_h > max_y - 2) modal_h = max_y - 2;
+
+    int start_y = (max_y - modal_h) / 2;
+    int start_x = (max_x - modal_w) / 2;
+
+    WINDOW *modal = newwin(modal_h, modal_w, start_y, start_x);
+    keypad(modal, TRUE);
+
+    int field = 0;        // 0 = User, 1 = Address, 2 = Product (NAT), 3 = Submit
+    int user_idx = 0;
+    int addr_idx = 0;
+    int32_t product_val = 1;
+
+    char status_msg[64] = "";
+    int status_color = 2;
+
+    while (1) {
+        werase(modal);
+        draw_box_with_title(modal, "NEW ORDER (make_request)", 2);
+
+        // Field 0: User
+        if (field == 0) wattron(modal, A_REVERSE | A_BOLD);
+        mvwprintw(modal, 2, 3, "User:     < %-28s >", USER_OPTIONS[user_idx].label);
+        if (field == 0) wattroff(modal, A_REVERSE | A_BOLD);
+
+        // Field 1: Address
+        if (field == 1) wattron(modal, A_REVERSE | A_BOLD);
+        mvwprintw(modal, 4, 3, "Address:  < %-28s >", ADDR_OPTIONS[addr_idx].label);
+        if (field == 1) wattroff(modal, A_REVERSE | A_BOLD);
+
+        // Field 2: Product (NAT)
+        if (field == 2) wattron(modal, A_REVERSE | A_BOLD);
+        mvwprintw(modal, 6, 3, "Product:  < %-28d >", product_val);
+        if (field == 2) wattroff(modal, A_REVERSE | A_BOLD);
+
+        // Field 3: Submit button
+        if (field == 3) wattron(modal, A_REVERSE | A_BOLD | COLOR_PAIR(2));
+        mvwprintw(modal, 8, 3, "[ Create Order ]");
+        if (field == 3) wattroff(modal, A_REVERSE | A_BOLD | COLOR_PAIR(2));
+
+        // Feedback line (OK / QueueIsFull)
+        if (status_msg[0] != '\0') {
+            wattron(modal, COLOR_PAIR(status_color) | A_BOLD);
+            mvwprintw(modal, 10, 3, "%.*s", modal_w - 6, status_msg);
+            wattroff(modal, COLOR_PAIR(status_color) | A_BOLD);
+        }
+
+        mvwprintw(modal, modal_h - 2, 3, "[Up/Down] Field  [Left/Right] Change  [Esc] Close");
+        wrefresh(modal);
+
+        int ch = wgetch(modal);
+        if (ch == 27 || ch == 'q' || ch == 'Q') { // ESC or q closes modal
+            break;
+        } else if (ch == KEY_UP) {
+            field = (field - 1 + 4) % 4;
+        } else if (ch == KEY_DOWN || ch == '\t') {
+            field = (field + 1) % 4;
+        } else if (ch == KEY_LEFT) {
+            if (field == 0 && NUM_USERS > 0) user_idx = (user_idx - 1 + NUM_USERS) % NUM_USERS;
+            if (field == 1 && NUM_ADDRS > 0) addr_idx = (addr_idx - 1 + NUM_ADDRS) % NUM_ADDRS;
+            if (field == 2 && product_val > 1) product_val--;
+        } else if (ch == KEY_RIGHT) {
+            if (field == 0 && NUM_USERS > 0) user_idx = (user_idx + 1) % NUM_USERS;
+            if (field == 1 && NUM_ADDRS > 0) addr_idx = (addr_idx + 1) % NUM_ADDRS;
+            if (field == 2) product_val++;
+        } else if (ch >= '0' && ch <= '9' && field == 2) {
+            // Allow direct digit typing when Product field is focused
+            int digit = ch - '0';
+            if (product_val < 100000) {
+                product_val = product_val * 10 + digit;
+            }
+        } else if ((ch == KEY_BACKSPACE || ch == 127 || ch == 8) && field == 2) {
+            product_val /= 10;
+            if (product_val < 1) product_val = 1;
+        } else if (ch == '\n' || ch == KEY_ENTER) {
+            if (field < 3) {
+                field++; // Advance to next field on Enter
+            } else {
+                // Submit to B Top machine
+                Error__ERROR err;
+                int32_t new_oid = 0;
+                Top__make_request(
+                    product_val,
+                    ADDR_OPTIONS[addr_idx].val,
+                    USER_OPTIONS[user_idx].val,
+                    &err,
+                    &new_oid
+                );
+
+                if (err == Error__OK) {
+                    snprintf(status_msg, sizeof(status_msg), "Created Order #%d! Press Esc to return.", new_oid);
+                    status_color = 2;
+                } else {
+                    snprintf(status_msg, sizeof(status_msg), "Error: Queue/Orders Full!");
+                    status_color = 3;
+                }
+            }
+        }
+    }
+
+    delwin(modal);
+    touchwin(stdscr);
+    refresh();
+}
+
+
 // --- Main Application Loop ---
 
-int main() {
+int main(void) {
     Order queue[MAX_ORDERS];
     Order late[MAX_ORDERS];
     Driver drivers[MAX_DRIVERS];
     int q_count = 0, l_count = 0, d_count = 0;
 
+    // Temporary dummy data for Details/Late/Drivers until wired to Top
     init_sample_data(queue, &q_count, late, &l_count, drivers, &d_count);
+
+    // Initialize B contexts first, then the Top machine
+    Context__INITIALISATION();
+    Error__INITIALISATION();
+    Top__INITIALISATION();
 
     // Initialize ncurses
     initscr();
@@ -235,7 +399,7 @@ int main() {
         int h, w;
         getmaxyx(stdscr, h, w);
 
-        // Recreate windows if terminal is resized
+        // Recreate windows if terminal is resized or after closing a modal
         if (h != prev_h || w != prev_w) {
             if (win_queue) delwin(win_queue);
             if (win_details) delwin(win_details);
@@ -262,27 +426,45 @@ int main() {
             prev_w = w;
         }
 
+        // Query live queue size from Top so selection stays in bounds
+        Error__ERROR q_err;
+        int32_t live_q_size = 0;
+        Top__get_queue_size(&q_err, &live_q_size);
+
+        if (q_err == Error__OK && live_q_size > 0) {
+            if (selected_idx >= live_q_size) {
+                selected_idx = live_q_size - 1;
+            }
+        } else {
+            selected_idx = 0;
+        }
+
         // Render all panes
-        render_queue(win_queue, queue, q_count, selected_idx);
-        render_details(win_details, q_count > 0 ? &queue[selected_idx] : NULL);
+        render_queue(win_queue, selected_idx);
+        render_details(win_details, q_count > 0 ? &queue[selected_idx % q_count] : NULL);
         render_late(win_late, late, l_count);
         render_drivers(win_drivers, drivers, d_count);
 
         // Footer instructions
-        mvprintw(h - 1, 2, "Controls: [Left/Right] Select Order | [q] Quit");
+        mvprintw(h - 1, 2, "Controls: [Left/Right] Select Order | [n] New Order | [q] Quit");
         refresh();
 
         // Handle input
         ch = getch();
         if (ch == 'q' || ch == 'Q') {
             break;
+        } else if (ch == 'n' || ch == 'N') {
+            open_new_order_modal();
+            // Force full redraw of underlying windows after modal closes
+            prev_h = 0;
+            prev_w = 0;
         } else if (ch == KEY_LEFT) {
-            if (q_count > 0) {
-                selected_idx = (selected_idx - 1 + q_count) % q_count;
+            if (q_err == Error__OK && live_q_size > 0) {
+                selected_idx = (selected_idx - 1 + live_q_size) % live_q_size;
             }
         } else if (ch == KEY_RIGHT) {
-            if (q_count > 0) {
-                selected_idx = (selected_idx + 1) % q_count;
+            if (q_err == Error__OK && live_q_size > 0) {
+                selected_idx = (selected_idx + 1) % live_q_size;
             }
         }
     }

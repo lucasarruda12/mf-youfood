@@ -2,6 +2,7 @@
  * Author: jorgelino
  * Creation date: 26/11/2026
  */
+
 IMPLEMENTATION
     Orders_i
 
@@ -11,6 +12,9 @@ REFINES
 SEES
     Context,
     Queue_ctx
+    
+IMPORTS
+    Queue
 
 CONCRETE_CONSTANTS
     max_order_idx
@@ -21,6 +25,9 @@ PROPERTIES
 
 VALUES
     max_order_idx = MAX_ORDERS - 1
+    
+PROMOTES
+    get_size, get_element
 
 CONCRETE_VARIABLES
     arr_id,
@@ -76,6 +83,7 @@ oid <-- create_order(prod_qty, aa, uu) =
             arr_who(active_count) := uu;
             arr_state(active_count) := PREPARING;
             active_count := active_count + 1;
+            push(next_id);
             next_id := next_id + 1
         END
     END;
@@ -226,6 +234,49 @@ ex <-- order_exists(oid) =
             active_count - ii
         END;
         ex := found
+    END;
+    
+pps, aa, uu, ss <-- get_info(oid) =
+VAR
+    ii, found, cur_id
+IN
+    ii := 0;
+    found := FALSE;
+    pps := 0;
+    uu := default_user;
+    aa := default_addr;
+    ss := PLACED;
+    WHILE ii < active_count & found = FALSE DO
+        cur_id := arr_id(ii);
+        IF cur_id = oid THEN
+            pps := arr_what(ii);
+            uu := arr_who(ii);
+            aa := arr_where(ii);
+            ss := arr_state(ii);
+            found := TRUE
+        END;
+        ii := ii + 1
+    INVARIANT
+        ii : 0..active_count &
+        found : BOOL &
+        pps : NAT &
+        uu : USER &
+        aa : ADDRESS &
+        ss : ORDER_STATE
+    VARIANT
+        active_count - ii
     END
+END;
 
+ff <-- is_full =
+    BEGIN
+        VAR sze IN
+            sze <-- get_size;
+            IF sze < MAX_ORDERS THEN
+                ff := FALSE
+            ELSE
+                ff := TRUE
+            END
+        END
+    END
 END

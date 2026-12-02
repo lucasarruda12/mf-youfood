@@ -8,7 +8,10 @@ MACHINE
 SETS
     ERROR = {
         NotImplemented,
-        OK
+        OK,
+        OutOfBounds,
+        QueueIsFull,
+        InvalidOrderNumber
         }
 
 END
