@@ -11,6 +11,32 @@
 #define MAX_DRIVERS 10
 #define MAX_ITEMS 5
 
+// Map your Context.h enum constants to readable labels for the TUI selector
+typedef struct {
+    Context__USER val;
+    const char *label;
+} UserOption;
+
+typedef struct {
+    Context__ADDRESS val;
+    const char *label;
+} AddressOption;
+
+// Replace these entries with the exact enum constants generated in ./lang/c/Context.h
+static const UserOption USER_OPTIONS[] = {
+    { Context__default_user, "Default User" },
+    // { Context__alice,     "Alice" },
+    // { Context__bob,       "Bob" },
+};
+static const int NUM_USERS = sizeof(USER_OPTIONS) / sizeof(USER_OPTIONS[0]);
+
+static const AddressOption ADDR_OPTIONS[] = {
+    { Context__default_addr, "Default Address" },
+    // { Context__addr_1,    "742 Evergreen Terrace" },
+    // { Context__addr_2,    "123 Maple Street" },
+};
+static const int NUM_ADDRS = sizeof(ADDR_OPTIONS) / sizeof(ADDR_OPTIONS[0]);
+
 // --- Data Structures ---
 
 typedef struct {
@@ -62,7 +88,39 @@ void init_sample_data(Order queue[], int *q_count, Order late[], int *l_count, D
     drivers[2] = (Driver){3, "Samir Patel", DRIVER_RETURNING, {}, 0};
 }
 
+// Convert Context__ORDER_STATE enum to a human-readable label
+const char *order_state_to_str(Context__ORDER_STATE st) {
+    switch (st) {
+        case Context__PLACED:    return "PLACED";
+        case Context__PREPARING: return "PREPARING";
+        case Context__READY:     return "READY";
+        case Context__MOVING:    return "MOVING";
+        case Context__DELIVERED: return "DELIVERED";
+        default:                 return "UNKNOWN";
+    }
+}
+
+// Lookup readable labels for USER and ADDRESS IDs from your modal option arrays
+const char *get_user_label(Context__USER uu) {
+    for (int i = 0; i < NUM_USERS; i++) {
+        if (USER_OPTIONS[i].val == uu) {
+            return USER_OPTIONS[i].label;
+        }
+    }
+    return "Unknown Client";
+}
+
+const char *get_addr_label(Context__ADDRESS aa) {
+    for (int i = 0; i < NUM_ADDRS; i++) {
+        if (ADDR_OPTIONS[i].val == aa) {
+            return ADDR_OPTIONS[i].label;
+        }
+    }
+    return "Unknown Address";
+}
+
 // --- UI Rendering Helpers ---
+
 
 void draw_box_with_title(WINDOW *win, const char *title, int color_pair) {
     wattron(win, COLOR_PAIR(color_pair));
@@ -113,34 +171,57 @@ void render_queue(WINDOW *win, int selected_idx) {
 }
 
 
-void render_details(WINDOW *win, Order *ord) {
+void render_details(WINDOW *win, int selected_idx) {
     werase(win);
     draw_box_with_title(win, "ORDER DETAILS", 2);
 
-    if (!ord) {
+    int max_y, max_x;
+    getmaxyx(win, max_y, max_x);
+    (void)max_y;
+
+    // 1. Check live queue size
+    Error__ERROR err;
+    int32_t q_size = 0;
+    Top__get_queue_size(&err, &q_size);
+
+    if (err != Error__OK || q_size <= 0 || selected_idx < 0 || selected_idx >= q_size) {
         mvwprintw(win, 2, 2, "No order selected.");
         wrefresh(win);
         return;
     }
 
-    int max_y, max_x;
-    getmaxyx(win, max_y, max_x);
-    (void)max_y; // suppress unused warning
+    // 2. Resolve 1-based queue index to the selected order ID
+    int32_t order_id = 0;
+    Top__get_queue_element(selected_idx + 1, &err, &order_id);
+    if (err != Error__OK) {
+        mvwprintw(win, 2, 2, "Unable to read queue element.");
+        wrefresh(win);
+        return;
+    }
 
+    // 3. Fetch order details from Top
+    // Note: Adjust signature/name if Top.h uses Top__fetch_order_info or omits Error__ERROR*
+    int32_t product_val = 0;
+    Context__USER uu = 0;
+    Context__ADDRESS aa = 0;
+    Context__ORDER_STATE st = Context__PLACED;
+
+    Top__get_order_info(order_id, &err, &product_val, &aa, &uu, &st);
+    if (err != Error__OK) {
+        mvwprintw(win, 2, 2, "Order #%d details not found.", order_id);
+        wrefresh(win);
+        return;
+    }
+
+    // 4. Render fields cleanly within pane bounds
     wattron(win, A_BOLD);
-    mvwprintw(win, 2, 2, "Order ID: #%d", ord->id);
+    mvwprintw(win, 2, 2, "Order ID: #%d", order_id);
     wattroff(win, A_BOLD);
 
-    mvwprintw(win, 3, 2, "Client:   %.*s", max_x - 14, ord->client);
-    mvwprintw(win, 4, 2, "Address:  %.*s", max_x - 14, ord->address);
-    
-    wattron(win, A_UNDERLINE);
-    mvwprintw(win, 6, 2, "Contents:");
-    wattroff(win, A_UNDERLINE);
-
-    for (int i = 0; i < ord->item_count; i++) {
-        mvwprintw(win, 7 + i, 4, "- %.*s", max_x - 8, ord->items[i]);
-    }
+    mvwprintw(win, 3, 2, "State:    %s", order_state_to_str(st));
+    mvwprintw(win, 4, 2, "Client:   %.*s (ID %d)", max_x - 22, get_user_label(uu), uu);
+    mvwprintw(win, 5, 2, "Address:  %.*s (ID %d)", max_x - 22, get_addr_label(aa), aa);
+    mvwprintw(win, 6, 2, "Product:  #%d", product_val);
 
     wrefresh(win);
 }
@@ -215,31 +296,6 @@ void render_drivers(WINDOW *win, Driver drivers[], int count) {
     wrefresh(win);
 }
 
-// Map your Context.h enum constants to readable labels for the TUI selector
-typedef struct {
-    Context__USER val;
-    const char *label;
-} UserOption;
-
-typedef struct {
-    Context__ADDRESS val;
-    const char *label;
-} AddressOption;
-
-// Replace these entries with the exact enum constants generated in ./lang/c/Context.h
-static const UserOption USER_OPTIONS[] = {
-    { Context__default_user, "Default User" },
-    // { Context__alice,     "Alice" },
-    // { Context__bob,       "Bob" },
-};
-static const int NUM_USERS = sizeof(USER_OPTIONS) / sizeof(USER_OPTIONS[0]);
-
-static const AddressOption ADDR_OPTIONS[] = {
-    { Context__default_addr, "Default Address" },
-    // { Context__addr_1,    "742 Evergreen Terrace" },
-    // { Context__addr_2,    "123 Maple Street" },
-};
-static const int NUM_ADDRS = sizeof(ADDR_OPTIONS) / sizeof(ADDR_OPTIONS[0]);
 
 void open_new_order_modal(void) {
     int max_y, max_x;
@@ -441,7 +497,7 @@ int main(void) {
 
         // Render all panes
         render_queue(win_queue, selected_idx);
-        render_details(win_details, q_count > 0 ? &queue[selected_idx % q_count] : NULL);
+        render_details(win_details, selected_idx);
         render_late(win_late, late, l_count);
         render_drivers(win_drivers, drivers, d_count);
 

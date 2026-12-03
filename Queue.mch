@@ -35,7 +35,7 @@ ee <-- get_element(ii) =
     PRE
         ii : NAT &
         ii > 0 &
-        ii < size(contents)
+        ii <= size(contents)
     THEN
         ee := contents(ii)
     END
