@@ -206,7 +206,7 @@ void render_details(WINDOW *win, int selected_idx) {
     Context__ADDRESS aa = 0;
     Context__ORDER_STATE st = Context__PLACED;
 
-    Top__get_order_info(order_id, &err, &product_val, &uu, &aa, &st);
+    Top__get_order_info(order_id, &err, &product_val, &aa, &uu, &st);
     if (err != Error__OK) {
         mvwprintw(win, 2, 2, "Order #%d details not found.", order_id);
         wrefresh(win);
