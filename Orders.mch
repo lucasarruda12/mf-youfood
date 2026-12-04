@@ -20,7 +20,7 @@ VARIABLES
     current_ident
 
 INVARIANT
-    what : NAT1 +-> NAT &
+    what : NAT1 +-> (PRODUCT --> NAT) &
     where : NAT1 +-> ADDRESS &
     who : NAT1 +-> USER &
     order_state : NAT1 +-> ORDER_STATE &
@@ -30,7 +30,16 @@ INVARIANT
     dom(where) = dom(order_state) &
     dom(who) = dom(order_state) &
     card(order_state) <= MAX_ORDERS &
-    !(oid).(oid : dom(order_state) => oid < current_ident)
+    !(oid).(oid : dom(order_state) => oid < current_ident) &
+    
+    // dummys não estão nos pedidos de verdade
+    !(oid).(oid : dom(what) => what(oid)(default_prod) = 0) &
+    !(oid).(oid : dom(where) => where(oid) /= default_addr) &
+!(oid).(oid : dom(who) => who(oid) /= default_user) &
+    
+    // Nenhum pedido que está sendo preparado é vazio
+    !(oid).(oid : dom(order_state) & order_state(oid) /= PLACED =>
+    card({pp | pp : PRODUCT & what(oid)(pp) > 0}) > 0)
 
 PROMOTES
     get_size, get_element
@@ -44,22 +53,46 @@ INITIALISATION
 
 OPERATIONS
 
-oid <-- create_order(prod_qty, aa, uu) =
+oid <-- create_order(aa, uu) =
   PRE
-    prod_qty : NAT &
     aa : ADDRESS &
+    aa /= default_addr &
     uu : USER &
+    uu /= default_user &
     card(order_state) < MAX_ORDERS
   THEN
     oid := current_ident ||
-    what := what \/ {current_ident |-> prod_qty} ||
+    what := what \/ {current_ident |-> (PRODUCT * {0})} ||
     where := where \/ {current_ident |-> aa} ||
     who := who \/ {current_ident |-> uu} ||
-    order_state := order_state \/ {current_ident |-> PREPARING} ||
-    current_ident := current_ident + 1 ||
-    push(current_ident)
+    order_state := order_state \/ {current_ident |-> PLACED} ||
+    current_ident := current_ident + 1
   END;
-
+  
+add_product(oid, pp, qtd) =
+    PRE
+        pp : PRODUCT &
+        pp /= default_prod &
+        oid : NAT1 &
+        oid : dom(what) &
+        order_state(oid) = PLACED &
+        qtd : NAT1
+    THEN
+        what(oid) := what(oid) <+ {pp |-> (what(oid)(pp) + qtd)}
+    END;
+    
+mark_order_preparing(oid) =
+    PRE
+        oid : NAT1 &
+        oid : dom(order_state) &
+        order_state(oid) = PLACED &
+        card({pr | pr : PRODUCT & what(oid)(pr) > 0}) > 0 &
+        size(contents) < QUEUE_SIZE
+    THEN
+        order_state(oid) := PREPARING ||
+        push(oid)
+    END;
+    
 mark_order_ready(oid) =
   PRE
     oid : NAT1 &
@@ -110,17 +143,17 @@ aa <-- get_order_address(oid) =
   THEN
     aa := where(oid)
   END;
-
-ex <-- order_exists(oid) =
-  PRE
-    oid : NAT1
-  THEN
-    IF oid : dom(order_state) THEN
-      ex := TRUE
-    ELSE
-      ex := FALSE
-    END
-  END;
+  
+bb <-- order_exists(oid) =
+    PRE
+        oid : NAT1
+    THEN
+        IF oid : dom(order_state) THEN
+            bb := TRUE
+        ELSE
+            bb := FALSE
+        END
+    END;
   
 pps, aa, uu, ss <-- get_info(oid) =
     PRE
@@ -129,10 +162,18 @@ pps, aa, uu, ss <-- get_info(oid) =
     THEN
         aa := where(oid) ||
         uu := who(oid) ||
-        pps := what(oid) ||
+        pps := card({pr | pr : PRODUCT & what(oid)(pr) > 0}) ||
         ss := order_state(oid)
      END;
-  
+     
+qtd <-- get_product_qtd(oid, pp) =
+    PRE
+        oid : NAT1 &
+        oid : dom(what) &
+        pp : PRODUCT
+    THEN
+        qtd := what(oid)(pp)
+    END;
     
 ff <-- is_full =
     BEGIN

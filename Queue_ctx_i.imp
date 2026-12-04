@@ -7,8 +7,6 @@ IMPLEMENTATION Queue_ctx_i
 REFINES Queue_ctx
 
 VALUES
-    PRODUCT = 0..10;
-    QUEUE_SIZE = 30;
-    pp0 = 3    
+    QUEUE_SIZE = 30 
 
 END

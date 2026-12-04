@@ -2,7 +2,6 @@
  * Author: jorgelino
  * Creation date: 26/11/2026
  */
-
 IMPLEMENTATION
     Context_i
 
@@ -13,15 +12,31 @@ SEES
     Queue_ctx
 
 VALUES
-    PRODUCTS = NAT; // todo: corrigir isso
+    PRODUCTS = NAT;
     MAX_ORDERS = 30;
     MAX_STORAGE = 10;
+    MAX_ITEMS = 5;
     DRIVERS = 5;
     ROUTE_SIZE = 10;
     MAX_DISTANCE = 100;
     ADDRESS = 0..50;
     USER = 0..100;
     default_addr = 0;
-    default_user = 0
+    default_user = 0;
+    NUM_PRODUCTS = 5
 
+OPERATIONS
+    idx <-- prod_to_idx(pp) =
+        BEGIN
+            CASE pp OF
+                EITHER default_prod THEN idx := 0
+                OR burger THEN idx := 1
+                OR pizza THEN idx := 2
+                OR hotdog THEN idx := 3
+                OR salad THEN idx := 4
+                OR fries THEN idx := 5
+                OR soda THEN idx := 6
+                END
+            END
+        END
 END
