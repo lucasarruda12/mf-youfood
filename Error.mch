@@ -11,7 +11,14 @@ SETS
         OK,
         OutOfBounds,
         QueueIsFull,
-        InvalidOrderNumber
+        InvalidOrderNumber,
+        InvalidAddress,
+        InvalidUser,
+        InvalidProduct,
+        DraftInProgress,
+        MaxAmmountOfOrdersReached,
+        NoDraftInProgress,
+        EmptyOrder
         }
 
 END

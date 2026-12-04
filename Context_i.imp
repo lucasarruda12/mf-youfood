@@ -8,9 +8,6 @@ IMPLEMENTATION
 REFINES
     Context
 
-SEES
-    Queue_ctx
-
 VALUES
     PRODUCTS = NAT;
     MAX_ORDERS = 30;
@@ -32,5 +29,8 @@ VALUES
         salad        |-> 4,
         fries        |-> 5,
         soda         |-> 6
-    }
+    };
+    PLACED_SIZE = 30;
+    PREPARING_SIZE = 5;
+    READY_SIZE = 10
 END

@@ -45,7 +45,7 @@ INITIALISATION
 
 OPERATIONS
 
-create_order(aa, uu) =
+create(aa, uu) =
   PRE
     aa : ADDRESS &
     uu : USER &
@@ -71,7 +71,7 @@ add_product(pp, qtd) =
         what(current_ident) := what(current_ident) <+ {pp |-> (what(current_ident)(pp) + qtd)}
     END;
     
-oid <-- place_order =
+oid <-- place =
     PRE
         has_draft = TRUE &
         card({pr | pr : PRODUCT & what(current_ident)(pr) > 0}) > 0
@@ -81,7 +81,7 @@ oid <-- place_order =
         has_draft := FALSE
     END;
     
-discard_draft =
+discard =
     PRE
         has_draft = TRUE
     THEN
@@ -91,7 +91,7 @@ discard_draft =
         has_draft := FALSE
     END;
 
-uu <-- get_order_user(oid) =
+uu <-- get_user(oid) =
   PRE
     oid : NAT1 &
     oid : dom(who)
@@ -99,7 +99,7 @@ uu <-- get_order_user(oid) =
     uu := who(oid)
   END;
 
-aa <-- get_order_address(oid) =
+aa <-- get_address(oid) =
   PRE
     oid : NAT1 &
     oid : dom(where)
@@ -107,7 +107,7 @@ aa <-- get_order_address(oid) =
     aa := where(oid)
   END;
   
-bb <-- order_exists(oid) =
+bb <-- exists(oid) =
     PRE
         oid : NAT1
     THEN
@@ -135,6 +135,22 @@ qtd <-- get_product_qtd(oid, pp) =
         pp : PRODUCT
     THEN
         qtd := what(oid)(pp)
+    END;
+
+bb <-- is_draft_nonempty =
+    PRE
+        has_draft = TRUE
+    THEN
+        IF card({pr | pr : PRODUCT & what(current_ident)(pr) > 0}) > 0 THEN
+            bb := TRUE
+        ELSE
+            bb := FALSE
+        END
+    END;
+    
+bb <-- is_draft =
+    BEGIN
+        bb := has_draft
     END
 
 END

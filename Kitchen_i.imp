@@ -1,0 +1,182 @@
+/* Kitchen_i
+ * Author: 
+ * Creation date: 12/4/26
+ */
+
+IMPLEMENTATION Kitchen_i
+REFINES Kitchen
+
+SEES
+    Context,
+    Error
+
+IMPORTS
+    Orders,
+    Queue
+    
+CONCRETE_VARIABLES
+    arr_preparing,
+    prep_count,
+    arr_ready,
+    ready_count
+
+INVARIANT
+    placed = contents &
+    
+    arr_preparing : 0..(PREPARING_SIZE - 1) --> NAT &
+    prep_count : 0..PREPARING_SIZE &
+    preparing = ran(arr_preparing) - {0} &
+    card(preparing) = prep_count &
+
+    arr_ready : 0..(READY_SIZE - 1) --> NAT &
+    ready_count : 0..READY_SIZE &
+    ready = ran(arr_ready) - {0} &
+    card(ready) = ready_count
+    
+INITIALISATION
+    VAR ii IN
+        ii := 0;
+        WHILE ii < PREPARING_SIZE DO
+            arr_preparing(ii) := 0;
+            ii := ii + 1
+        INVARIANT
+            ii : 0..PREPARING_SIZE &
+            !jj.(jj : 0..(ii - 1) => arr_preparing(jj) = 0)
+        VARIANT
+            PREPARING_SIZE - ii
+        END;
+        prep_count := 0;
+
+        ii := 0;
+        WHILE ii < READY_SIZE DO
+            arr_ready(ii) := 0;
+            ii := ii + 1
+        INVARIANT
+            ii : 0..READY_SIZE &
+            !jj.(jj : 0..(ii - 1) => arr_ready(jj) = 0)
+        VARIANT
+            READY_SIZE - ii
+        END;
+        ready_count := 0
+    END
+    
+
+OPERATIONS
+    
+ee, oid <-- place_order =
+    VAR draft, non_empty, q_sze IN
+        draft <-- is_draft;
+        IF draft = FALSE THEN
+            
+            oid := 0;
+            ee := NoDraftInProgress
+        ELSE
+            non_empty <-- is_draft_nonempty;
+            IF non_empty = FALSE THEN
+                oid := 0;
+                ee := EmptyOrder
+            ELSE
+                q_sze <-- get_size;
+                IF q_sze >= PLACED_SIZE THEN
+                    oid := 0;
+                    ee := QueueIsFull
+                ELSE
+                    oid <-- place;
+                    push(oid);
+                    ee := OK
+                END
+            END
+        END
+    END;
+
+
+ee <-- create_order(aa, uu) =
+    VAR draft, full IN
+        draft <-- is_draft;
+        full <-- is_full;
+        
+        IF aa = default_addr THEN
+            ee := InvalidAddress
+        ELSIF uu = default_user THEN
+            ee := InvalidUser
+        ELSIF draft = TRUE THEN
+            ee := DraftInProgress
+        ELSIF full = TRUE THEN
+            ee := MaxAmmountOfOrdersReached
+        ELSE
+            create(aa, uu);
+            ee := OK
+        END
+    END;
+    
+ee <-- add_product_order(pp, qtd) =
+    VAR draft IN
+        draft <-- is_draft;
+        IF draft = FALSE THEN
+            ee := NoDraftInProgress
+        ELSIF pp = default_prod THEN
+            ee := InvalidProduct
+        ELSIF qtd = 0 THEN
+            ee := InvalidProduct
+        ELSE
+            add_product(pp, qtd);
+            ee := OK
+        END
+    END;
+
+ee <-- discard_order =
+    VAR draft IN
+        draft <-- is_draft;
+        IF draft = TRUE THEN
+            discard;
+            ee := OK
+        ELSE
+            ee := NoDraftInProgress
+        END
+    END;
+    
+ee, pps, aa, uu <-- get_order_info(ii) =
+    VAR ex IN
+        ex <-- exists(ii);
+        IF ex = TRUE THEN
+            pps, aa, uu <-- get_info(ii);
+            ee := OK
+        ELSE
+            aa  := default_addr;
+            uu  := default_user;
+            pps := 0;
+            ee := InvalidOrderNumber
+        END
+    END;
+    
+ee, qtd <-- get_order_product_qtd(oid, pp) =
+    VAR ex IN
+        ex <-- exists(oid);
+        IF ex = TRUE THEN
+            qtd <-- get_product_qtd(oid, pp);
+            ee := OK
+        ELSE
+            qtd := 0;
+            ee := InvalidOrderNumber
+        END
+    END;
+    
+ok, ss <-- get_placed_size =
+    BEGIN
+        ss <-- get_size;
+        ok := OK
+    END;
+    
+ok, ee <-- get_placed_element(ii) =
+    VAR sze IN
+        sze <-- get_size;
+        IF ii >= 1 & ii <= sze THEN
+            ee <-- get_element(ii);
+            ok := OK
+        ELSE
+            ee := 0;
+            ok := OutOfBounds
+        END
+    END
+
+END

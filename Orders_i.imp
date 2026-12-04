@@ -99,7 +99,7 @@ INITIALISATION
 
 OPERATIONS
 
-create_order(aa, uu) =
+create(aa, uu) =
     BEGIN        
         has_draft := TRUE;
         arr_where(curr_id) := aa;
@@ -123,14 +123,14 @@ add_product(pp, qtd) =
         arr_what(slot) := cur_qtd + qtd
     END;
  
-oid <-- place_order =
+oid <-- place =
     BEGIN
         oid := curr_id + 1;
         curr_id := curr_id + 1;
         has_draft := FALSE
     END;
     
-discard_draft =
+discard =
     VAR jj, slot IN
         jj := 0;
         WHILE jj < NUM_PRODUCTS DO
@@ -153,24 +153,31 @@ discard_draft =
         has_draft := FALSE
     END;
 
-uu <-- get_order_user(oid) =
+uu <-- get_user(oid) =
     VAR idx IN
         idx := oid - 1;
         uu := arr_who(idx)
     END;
 
-aa <-- get_order_address(oid) =
+aa <-- get_address(oid) =
     VAR idx IN
         idx := oid - 1;
         aa := arr_where(idx)
     END;
     
-bb <-- order_exists(oid) =
-    IF (has_draft = FALSE & oid >= 1 & oid <= curr_id) or
-       (has_draft = TRUE  & oid >= 1 & oid <= curr_id + 1) THEN
-        bb := TRUE
-    ELSE
-        bb := FALSE
+bb <-- exists(oid) =
+    VAR max_id IN
+        // O atelier B reclama de operações aritméticas em comparações assim...
+        IF has_draft = TRUE THEN
+            max_id := curr_id + 1
+        ELSE
+            max_id := curr_id
+        END;
+        IF oid >= 1 & oid <= max_id THEN
+            bb := TRUE
+        ELSE
+            bb := FALSE
+        END
     END;
     
 pps, aa, uu <-- get_info(oid) =
@@ -190,5 +197,25 @@ qtd <-- get_product_qtd(oid, pp) =
         slot := slot + pidx;
         
         qtd := arr_what(slot)
+    END;
+
+bb <-- is_draft_nonempty =
+    VAR cnt IN
+        IF has_draft = TRUE THEN
+            cnt := arr_what_qtd(curr_id);
+            IF cnt > 0 THEN
+                bb := TRUE
+            ELSE
+                bb := FALSE
+            END
+        ELSE
+            bb := FALSE
+        END
+    END;
+    
+bb <-- is_draft =
+    BEGIN
+        bb := has_draft
     END
+
 END

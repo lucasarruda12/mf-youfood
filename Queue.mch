@@ -6,18 +6,18 @@ MACHINE
     Queue
 
 SEES
-    Queue_ctx
+    Context
 
 VARIABLES         contents
 
-INVARIANT         contents : seq(NAT) & size(contents) <= QUEUE_SIZE
+INVARIANT         contents : seq(NAT) & size(contents) <= PLACED_SIZE
 
 INITIALISATION    contents := <>
 
 OPERATIONS
 
 push(ee) =
-  PRE ee : NAT & size(contents) < QUEUE_SIZE
+  PRE ee : NAT & size(contents) < PLACED_SIZE
   THEN contents := contents <- ee
   END;
 
@@ -38,7 +38,15 @@ ee <-- get_element(ii) =
         ii <= size(contents)
     THEN
         ee := contents(ii)
-    END
+    END;
 
+bb <-- is_full =
+    BEGIN
+        IF size(contents) = PLACED_SIZE THEN
+            bb := TRUE
+        ELSE
+            bb := FALSE
+        END
+    END
 
 END

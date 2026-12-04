@@ -1,115 +1,24 @@
 IMPLEMENTATION
   Top_i
+  
 REFINES
   Top
+
 SEES
   Context, 
   Error
   
 IMPORTS
-    Orders
-  
-OPERATIONS
-    
-ok, ee <-- get_queue_element(ii) =
-    VAR
-        sze
-    IN
-        sze <-- get_size;
-        IF ii >= 1 & ii <= sze THEN
-            ee <-- get_element(ii);
-            ok := OK
-        ELSE
-            ee := 0;
-            ok := OutOfBounds
-        END
-    END;
-  
-ok, ss <-- get_queue_size = 
-    BEGIN
-        ss <-- get_size;
-        ok := OK
-    END;
-  
-ee, pps, aa, uu, ss <-- get_order_info(ii) =
-    VAR valid IN
-        valid <-- order_exists(ii);
-        IF valid = TRUE THEN
-            pps, aa, uu, ss <-- get_info(ii);
-            ee := OK
-        ELSE
-            aa  := default_addr;
-            uu  := default_user;
-            pps := 0;
-            ss  := READY;
-            ee := InvalidOrderNumber
-        END
-    END;
+    Kitchen
 
-ee, qtd <-- get_order_product_qtd(oid, pp) =
-    VAR valid IN
-        valid <-- order_exists(oid);
-        IF valid = TRUE THEN
-            qtd <-- get_product_qtd(oid, pp);
-            ee := OK
-        ELSE
-            qtd := 0;
-            ee := InvalidOrderNumber
-        END
-    END;
-  
-ee, ii <-- make_request(aa, uu) = 
-    VAR ff IN
-        IF aa = default_addr or uu = default_user THEN
-            ii := 0;
-            ee := InvalidOrderNumber
-        ELSE
-            ff <-- is_full;
-            IF ff = FALSE THEN
-                ii <-- create_order(aa, uu);
-                ee := OK
-            ELSE
-                ii := 0;
-                ee := QueueIsFull
-            END
-        END
-    END;
-
-ee <-- add_order_product(oid, pp, qtd) =
-    VAR valid, pps, aa, uu, ss IN
-        valid <-- order_exists(oid);
-        IF valid = FALSE THEN
-            ee := InvalidOrderNumber
-        ELSIF pp = default_prod or qtd = 0 THEN
-            ee := OutOfBounds
-        ELSE
-            pps, aa, uu, ss <-- get_info(oid);
-            IF ss /= PLACED THEN
-                ee := OutOfBounds
-            ELSE
-                add_product(oid, pp, qtd);
-                ee := OK
-            END
-        END
-    END;
-
-ee <-- confirm_order(oid) =
-    VAR valid, pps, aa, uu, ss, sze IN
-        valid <-- order_exists(oid);
-        IF valid = FALSE THEN
-            ee := InvalidOrderNumber
-        ELSE
-            pps, aa, uu, ss <-- get_info(oid);
-            sze <-- get_size;
-            IF ss /= PLACED or pps = 0 THEN
-                ee := OutOfBounds
-            ELSIF sze >= MAX_ORDERS THEN
-                ee := QueueIsFull
-            ELSE
-                mark_order_preparing(oid);
-                ee := OK
-            END
-        END
-    END
+PROMOTES
+    create_order,
+    place_order,
+    add_product_order,
+    discard_order,
+    get_order_info,
+    get_order_product_qtd,
+    get_placed_size,
+    get_placed_element
 
 END

@@ -3,11 +3,7 @@
  * Creation date: 23/11/2026
  */
 MACHINE
-    Context
-
-SEES
-    Queue_ctx
-    
+    Context    
 
 SETS
     PRODUCTS;
@@ -27,7 +23,10 @@ CONSTANTS
     default_addr,
     default_user,
     NUM_PRODUCTS,
-    prod_to_idx
+    prod_to_idx,
+    PLACED_SIZE,
+    PREPARING_SIZE,
+    READY_SIZE
     
 
 PROPERTIES
@@ -41,6 +40,9 @@ PROPERTIES
     default_user : USER &
     NUM_PRODUCTS : NAT &
     NUM_PRODUCTS = card(PRODUCTS) &
-    prod_to_idx : PRODUCT --> NAT
+    prod_to_idx : PRODUCT --> NAT &
+    PLACED_SIZE : NAT1 &
+    PREPARING_SIZE : NAT1 &
+    READY_SIZE : NAT1
 
 END
