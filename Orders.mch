@@ -25,15 +25,18 @@ INVARIANT
 
     dom(what) = dom(who) &
     dom(where) = dom(who) &
-    card(who) <= MAX_ORDERS &
-    !(oid).(oid : dom(who) => oid < current_ident) &
+    card(who) <= MAX_ORDERS &    
+    (has_draft = FALSE => dom(who) = 1 .. (current_ident - 1)) &
+    (has_draft = TRUE  => dom(who) = 1 .. current_ident) &
     
     // dummys não estão nos pedidos de verdade
     !(oid).(oid : dom(what) => what(oid)(default_prod) = 0) &
     !(oid).(oid : dom(where) => where(oid) /= default_addr) &
-!(oid).(oid : dom(who) => who(oid) /= default_user)
+!(oid).(oid : dom(who) => who(oid) /= default_user) &
 
     // Não é possível criar um pedido vazio
+    !(oid).(oid : dom(what) & oid < current_ident =>
+        card({pr | pr : PRODUCT & what(oid)(pr) > 0}) > 0)
     
 
 INITIALISATION
