@@ -9,7 +9,6 @@ REFINES
     Context
 
 VALUES
-    PRODUCTS = NAT;
     MAX_ORDERS = 30;
     MAX_STORAGE = 10;
     MAX_ITEMS = 5;
