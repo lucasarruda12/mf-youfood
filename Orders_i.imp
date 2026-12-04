@@ -9,11 +9,7 @@ REFINES
     Orders
 
 SEES
-    Context,
-    Queue_ctx
-    
-IMPORTS
-    Queue
+    Context
 
 CONCRETE_CONSTANTS
     max_order_idx,
@@ -28,18 +24,15 @@ PROPERTIES
 VALUES
     max_order_idx = MAX_ORDERS - 1;
     max_what_idx = (MAX_ORDERS * NUM_PRODUCTS) - 1
-    
-PROMOTES
-    get_size, get_element
 
 CONCRETE_VARIABLES
     arr_what,
     arr_what_qtd,
     arr_where,
     arr_who,
-    arr_state,
-    next_id,
-    active_count
+    curr_id,
+    has_draft
+    
 
 INVARIANT
     /*
@@ -53,9 +46,24 @@ INVARIANT
     arr_what_qtd : 0..max_order_idx --> NAT &
     arr_where : 0..max_order_idx --> ADDRESS &
     arr_who : 0..max_order_idx --> USER &
-    arr_state : 0..max_order_idx --> ORDER_STATE &
-    next_id : NAT1 &
-    active_count : 0..MAX_ORDERS
+    curr_id : 0..MAX_ORDERS &
+    has_draft : BOOL &
+    
+    // Invariantes de ligação
+    
+    current_ident = curr_id + 1 &
+    (has_draft = FALSE => dom(who) = 1..curr_id) &
+    (has_draft = TRUE  => dom(who) = 1..(curr_id + 1)) &
+
+    !(oid).(oid : dom(who) => arr_who(oid - 1) = who(oid)) &
+    !(oid).(oid : dom(where) => arr_where(oid - 1) = where(oid)) &
+
+    !(oid, pp).(oid : dom(what) & pp : PRODUCT =>
+        arr_what(((oid - 1) * NUM_PRODUCTS) + prod_to_idx(pp)) = what(oid)(pp)) &
+
+    
+    !(oid).(oid : dom(what) =>
+        arr_what_qtd(oid - 1) = card({pr | pr : PRODUCT & what(oid)(pr) > 0}))
 
 INITIALISATION
     VAR ii IN
@@ -64,15 +72,13 @@ INITIALISATION
             arr_what_qtd(ii) := 0;
             arr_where(ii) := default_addr;
             arr_who(ii) := default_user;
-            arr_state(ii) := PLACED;
             ii := ii + 1
         INVARIANT
             ii : 0..MAX_ORDERS &
             arr_what : 0..max_what_idx --> NAT &
-            arr_what_qtd : 0..max_what_idx --> NAT &
+            arr_what_qtd : 0..max_order_idx --> NAT &
             arr_where : 0..max_order_idx --> ADDRESS &
-            arr_who : 0..max_order_idx --> USER &
-            arr_state : 0..max_order_idx --> ORDER_STATE
+            arr_who : 0..max_order_idx --> USER
         VARIANT
             MAX_ORDERS - ii
         END;
@@ -85,33 +91,25 @@ INITIALISATION
             ii : 0..(max_what_idx + 1) &
             arr_what : 0..max_what_idx --> NAT
         VARIANT
-            max_what_idx - ii
+            (max_what_idx + 1) - ii
         END
     END;
-    next_id := 1;
-    active_count := 0
+    curr_id := 0;
+    has_draft := FALSE
 
 OPERATIONS
 
-oid <-- create_order(aa, uu) =
-    BEGIN
-        oid := active_count + 1;
-        
-        IF active_count < MAX_ORDERS THEN
-            push(next_id);
-            
-            arr_where(active_count) := aa;
-            arr_who(active_count) := uu;
-            arr_state(active_count) := PREPARING;
-            active_count := active_count + 1;
-            next_id := next_id + 1
-        END
+create_order(aa, uu) =
+    BEGIN        
+        has_draft := TRUE;
+        arr_where(curr_id) := aa;
+        arr_who(curr_id) := uu
     END;
 
-add_product(oid, pp, qtd) =
+add_product(pp, qtd) =
     VAR idx, pidx, slot, cur_qtd, cur_qnt IN
-        idx := oid - 1;
-        pidx <-- prod_to_idx(pp);
+        idx := curr_id;
+        pidx := prod_to_idx(pp);
         
         slot := (idx * NUM_PRODUCTS);
         slot := slot + pidx;
@@ -119,39 +117,40 @@ add_product(oid, pp, qtd) =
         
         IF cur_qtd = 0 THEN
             cur_qnt := arr_what_qtd(idx);
-            arr_what_qtd(idx) := cur_qtd + 1
+            arr_what_qtd(idx) := cur_qnt + 1
         END;
+        
         arr_what(slot) := cur_qtd + qtd
-    END;   
+    END;
+ 
+oid <-- place_order =
+    BEGIN
+        oid := curr_id + 1;
+        curr_id := curr_id + 1;
+        has_draft := FALSE
+    END;
     
-mark_order_preparing(oid) =
-    VAR idx IN
-        idx := oid - 1;
-        arr_state(idx) := PREPARING
-    END;
-
-mark_order_ready(oid) =
-    VAR idx IN
-        idx := oid - 1;
-        arr_state(idx) := READY
-    END;
-
-mark_order_moving(oid) =
-    VAR idx IN
-        idx := oid - 1;
-        arr_state(idx) := MOVING
-    END;
-
-mark_order_delivered(oid) =
-    VAR idx IN
-        idx := oid - 1;
-        arr_state(idx) := DELIVERED
-    END;
-
-st <-- get_order_state(oid) =
-    VAR idx IN
-        idx := oid - 1;
-        st := arr_state(idx)
+discard_draft =
+    VAR jj, slot IN
+        jj := 0;
+        WHILE jj < NUM_PRODUCTS DO
+            slot := curr_id * NUM_PRODUCTS;
+            slot := slot + jj;
+            arr_what(slot) := 0;
+            jj := jj + 1
+        INVARIANT
+            jj : 0..NUM_PRODUCTS &
+            arr_what : 0..max_what_idx --> NAT &
+            // Exatamente aquele invariante de "já resolvemos tudo até aqui" :D
+            !(kk).(kk : 0..(jj - 1) => arr_what((curr_id * NUM_PRODUCTS) + kk) = 0)
+        VARIANT
+            NUM_PRODUCTS - jj
+        END;
+        
+        arr_what_qtd(curr_id) := 0;
+        arr_where(curr_id) := default_addr;
+        arr_who(curr_id) := default_user;
+        has_draft := FALSE
     END;
 
 uu <-- get_order_user(oid) =
@@ -167,41 +166,29 @@ aa <-- get_order_address(oid) =
     END;
     
 bb <-- order_exists(oid) =
-    IF oid < active_count THEN
+    IF (has_draft = FALSE & oid >= 1 & oid <= curr_id) or
+       (has_draft = TRUE  & oid >= 1 & oid <= curr_id + 1) THEN
         bb := TRUE
     ELSE
         bb := FALSE
     END;
     
-pps, aa, uu, ss <-- get_info(oid) =
+pps, aa, uu <-- get_info(oid) =
     VAR idx IN
         idx := oid - 1;
         aa := arr_where(idx);
         uu := arr_who(idx);
-        ss := arr_state(idx);
         pps := arr_what_qtd(idx)
     END;
     
 qtd <-- get_product_qtd(oid, pp) =
     VAR idx, pidx, slot IN
         idx := oid - 1;
-        pidx <-- prod_to_idx(pp);
+        pidx := prod_to_idx(pp);
         
         slot := (idx * NUM_PRODUCTS);
         slot := slot + pidx;
         
         qtd := arr_what(slot)
-    END;   
-
-ff <-- is_full =
-    BEGIN
-        VAR sze IN
-            sze <-- get_size;
-            IF sze < MAX_ORDERS THEN
-                ff := FALSE
-            ELSE
-                ff := TRUE
-            END
-        END
     END
 END

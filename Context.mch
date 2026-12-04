@@ -26,7 +26,9 @@ CONSTANTS
     MAX_DISTANCE,
     default_addr,
     default_user,
-    NUM_PRODUCTS
+    NUM_PRODUCTS,
+    prod_to_idx
+    
 
 PROPERTIES
     MAX_ORDERS : NAT1 &
@@ -38,14 +40,7 @@ PROPERTIES
     default_addr : ADDRESS &
     default_user : USER &
     NUM_PRODUCTS : NAT &
-    NUM_PRODUCTS = card(PRODUCTS)
-    
-OPERATIONS
-    idx <-- prod_to_idx(pp) =
-        PRE
-            pp : PRODUCT
-        THEN
-            idx :: 0..(card(PRODUCT)-1)
-        END
+    NUM_PRODUCTS = card(PRODUCTS) &
+    prod_to_idx : PRODUCT --> NAT
 
 END

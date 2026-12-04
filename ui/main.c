@@ -29,26 +29,26 @@ typedef struct {
 // Replace/uncomment with the exact enum constants generated in ./lang/c/Context.h
 static const UserOption USER_OPTIONS[] = {
     { Context__default_user, "Default User (Invalid)" },
-    // { Context__alice,     "Alice" },
-    // { Context__bob,       "Bob" },
+    { 1,     "Alice" },
+    { 2,       "Bob" },
 };
 static const int NUM_USERS = sizeof(USER_OPTIONS) / sizeof(USER_OPTIONS[0]);
 
 static const AddressOption ADDR_OPTIONS[] = {
     { Context__default_addr, "Default Addr (Invalid)" },
-    // { Context__addr_1,    "742 Evergreen Terrace" },
-    // { Context__addr_2,    "123 Maple Street" },
+    { 1,    "742 Evergreen Terrace" },
+    { 2,    "123 Maple Street" },
 };
 static const int NUM_ADDRS = sizeof(ADDR_OPTIONS) / sizeof(ADDR_OPTIONS[0]);
 
 static const ProductOption PRODUCT_OPTIONS[] = {
     { Context__default_prod, "Select Product..." },
-    // { Context__burger,    "Smash Burger" },
-    // { Context__pizza,     "Pepperoni Pizza" },
-    // { Context__tacos,     "Chicken Tacos" },
-    // { Context__salad,     "Caesar Salad" },
-    // { Context__fries,     "Large Fries" },
-    // { Context__soda,      "Coke" },
+    { Context__burger,    "Burger" },
+    { Context__pizza,     "Pizza" },
+    { Context__hotdog,     "Hot Dog" },
+    { Context__salad,     "Salad" },
+    { Context__fries,     "Fries" },
+    { Context__soda,      "Coca-Cola" },
 };
 static const int NUM_PRODUCTS = sizeof(PRODUCT_OPTIONS) / sizeof(PRODUCT_OPTIONS[0]);
 
