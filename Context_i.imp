@@ -21,16 +21,22 @@ VALUES
     default_addr = 0;
     default_user = 0;
     NUM_PRODUCTS = 5;
-    prod_to_idx = {
-        default_prod |-> 0,
-        burger       |-> 1,
-        pizza        |-> 2,
-        hotdog       |-> 3,
-        salad        |-> 4,
-        fries        |-> 5,
-        soda         |-> 6
-    };
     PLACED_SIZE = 30;
     PREPARING_SIZE = 5;
     READY_SIZE = 10
+    
+OPERATIONS
+    ii <-- get_prod_idx(pp) =
+        BEGIN
+            CASE pp OF
+                EITHER default_prod THEN ii := 0
+                OR burger THEN ii := 1
+                OR pizza  THEN ii := 2
+                OR hotdog THEN ii := 3
+                OR salad  THEN ii := 4
+                OR fries  THEN ii := 5
+                OR soda   THEN ii := 6
+                END
+            END
+        END
 END

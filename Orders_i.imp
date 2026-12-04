@@ -109,7 +109,7 @@ create(aa, uu) =
 add_product(pp, qtd) =
     VAR idx, pidx, slot, cur_qtd, cur_qnt IN
         idx := curr_id;
-        pidx := prod_to_idx(pp);
+        pidx <-- get_prod_idx(pp);
         
         slot := (idx * NUM_PRODUCTS);
         slot := slot + pidx;
@@ -191,7 +191,7 @@ pps, aa, uu <-- get_info(oid) =
 qtd <-- get_product_qtd(oid, pp) =
     VAR idx, pidx, slot IN
         idx := oid - 1;
-        pidx := prod_to_idx(pp);
+        pidx <-- get_prod_idx(pp);
         
         slot := (idx * NUM_PRODUCTS);
         slot := slot + pidx;

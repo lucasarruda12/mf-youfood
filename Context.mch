@@ -13,6 +13,9 @@ SETS
     DRIVER_STATE = {AVAILABLE, BUSY};
     PRODUCT = {default_prod, burger, pizza, hotdog, salad, fries, soda}
 
+ABSTRACT_CONSTANTS    
+    prod_to_idx
+
 CONSTANTS
     MAX_ORDERS,
     MAX_STORAGE,
@@ -23,7 +26,6 @@ CONSTANTS
     default_addr,
     default_user,
     NUM_PRODUCTS,
-    prod_to_idx,
     PLACED_SIZE,
     PREPARING_SIZE,
     READY_SIZE
@@ -40,9 +42,27 @@ PROPERTIES
     default_user : USER &
     NUM_PRODUCTS : NAT &
     NUM_PRODUCTS = card(PRODUCTS) &
-    prod_to_idx : PRODUCT --> NAT &
     PLACED_SIZE : NAT1 &
     PREPARING_SIZE : NAT1 &
-    READY_SIZE : NAT1
+    READY_SIZE : NAT1 &
+    
+    prod_to_idx : PRODUCT >->> 0..7 &
+    prod_to_idx = {
+        default_prod |-> 0,
+        burger       |-> 1,
+        pizza        |-> 2,
+        hotdog       |-> 3,
+        salad        |-> 4,
+        fries        |-> 5,
+        soda         |-> 6
+    }
+
+OPERATIONS
+    ii <-- get_prod_idx(pp) =
+        PRE
+            pp : PRODUCT
+        THEN
+            ii := prod_to_idx(pp)
+        END
 
 END

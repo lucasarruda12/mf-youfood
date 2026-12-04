@@ -20,15 +20,31 @@ CONCRETE_VARIABLES
     arr_ready,
     ready_count
 
+
+CONCRETE_CONSTANTS
+    max_preparing_size,
+    max_ready_size
+
+PROPERTIES
+    max_preparing_size : NAT &
+    max_preparing_size = PREPARING_SIZE - 1 &
+    
+    max_ready_size : NAT &
+    max_ready_size = READY_SIZE - 1
+
+VALUES
+    max_preparing_size = PREPARING_SIZE - 1;
+    max_ready_size = READY_SIZE - 1
+
 INVARIANT
     placed = contents &
     
-    arr_preparing : 0..(PREPARING_SIZE - 1) --> NAT &
+    arr_preparing : 0..max_preparing_size --> NAT &
     prep_count : 0..PREPARING_SIZE &
     preparing = ran(arr_preparing) - {0} &
     card(preparing) = prep_count &
 
-    arr_ready : 0..(READY_SIZE - 1) --> NAT &
+    arr_ready : 0..max_ready_size --> NAT &
     ready_count : 0..READY_SIZE &
     ready = ran(arr_ready) - {0} &
     card(ready) = ready_count
