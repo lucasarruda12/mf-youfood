@@ -18,7 +18,8 @@ SETS
         DraftInProgress,
         MaxAmmountOfOrdersReached,
         NoDraftInProgress,
-        EmptyOrder
+        EmptyOrder,
+        QuantityOverflow
         }
 
 END

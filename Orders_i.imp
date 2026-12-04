@@ -216,6 +216,16 @@ bb <-- is_draft_nonempty =
 bb <-- is_draft =
     BEGIN
         bb := has_draft
+    END;
+    
+qtd <-- get_curr_qtd(pp) =
+    VAR idx, pidx, slot IN
+        idx := curr_id - 1;
+        pidx <-- get_prod_idx(pp);
+        
+        slot := (idx * NUM_PRODUCTS);
+        slot := slot + pidx;
+        
+        qtd := arr_what(slot)
     END
-
 END

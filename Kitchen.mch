@@ -88,6 +88,8 @@ ee <-- add_product_order(pp, qtd) =
             ee := NoDraftInProgress
         ELSIF pp = default_prod THEN
             ee := InvalidProduct
+        ELSIF qtd > MAXINT - what(current_ident)(pp) THEN
+            ee := QuantityOverflow
         ELSE
             add_product(pp, qtd) ||
             ee := OK

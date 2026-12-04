@@ -69,7 +69,8 @@ add_product(pp, qtd) =
         pp : PRODUCT &
         pp /= default_prod &
         qtd : NAT1 &
-        has_draft = TRUE
+        qtd <= MAXINT - what(current_ident)(pp) &
+        has_draft = TRUE 
     THEN
         what(current_ident) := what(current_ident) <+ {pp |-> (what(current_ident)(pp) + qtd)}
     END;
@@ -154,6 +155,13 @@ bb <-- is_draft_nonempty =
 bb <-- is_draft =
     BEGIN
         bb := has_draft
+    END;
+
+qtd <-- get_curr_qtd(pp) =
+    PRE
+        pp : PRODUCT
+    THEN
+        qtd := what(current_ident)(pp)
     END
 
 END
