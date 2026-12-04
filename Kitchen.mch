@@ -82,7 +82,7 @@ ee <-- create_order(aa, uu) =
 ee <-- add_product_order(pp, qtd) =
     PRE
         pp : PRODUCT &
-        qtd : NAT1
+        qtd : NAT
     THEN
         IF has_draft = FALSE THEN
             ee := NoDraftInProgress
@@ -108,7 +108,7 @@ ee <-- discard_order =
 
 ee, pps, aa, uu <-- get_order_info(ii) =
     PRE
-        ii : NAT1
+        ii : NAT
     THEN
         IF ii : dom(what) THEN
             pps, aa, uu <-- get_info(ii) ||
@@ -123,7 +123,7 @@ ee, pps, aa, uu <-- get_order_info(ii) =
     
 ee, qtd <-- get_order_product_qtd(oid, pp) =
     PRE
-        oid : NAT1 &
+        oid : NAT &
         pp : PRODUCT
     THEN
         IF oid : dom(what) THEN

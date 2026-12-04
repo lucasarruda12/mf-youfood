@@ -115,16 +115,18 @@ bb <-- exists(oid) =
     PRE
         oid : NAT1
     THEN
-        IF oid : dom(what) THEN
-            bb := TRUE
-        ELSE
+        IF oid /: dom(what) THEN
             bb := FALSE
+        ELSIF has_draft = TRUE & oid = current_ident THEN
+            bb := FALSE
+        ELSE
+            bb := TRUE
         END
     END;
   
 pps, aa, uu <-- get_info(oid) =
     PRE
-        oid : NAT &
+        oid : NAT1 &
         oid : dom(what)
     THEN
         aa := where(oid) ||
