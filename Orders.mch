@@ -161,7 +161,8 @@ bb <-- is_draft =
 
 qtd <-- get_curr_qtd(pp) =
     PRE
-        pp : PRODUCT
+        pp : PRODUCT &
+        has_draft = TRUE
     THEN
         qtd := what(current_ident)(pp)
     END

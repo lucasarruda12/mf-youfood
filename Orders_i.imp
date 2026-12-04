@@ -220,7 +220,7 @@ bb <-- is_draft =
     
 qtd <-- get_curr_qtd(pp) =
     VAR idx, pidx, slot IN
-        idx := curr_id - 1;
+        idx := curr_id;
         pidx <-- get_prod_idx(pp);
         
         slot := (idx * NUM_PRODUCTS);
