@@ -80,17 +80,15 @@ INITIALISATION
 OPERATIONS
     
 ee, oid <-- place_order =
-    VAR draft, non_empty, q_full, o_full IN
+    VAR draft, non_empty, q_full IN
         draft <-- is_draft;
         q_full <-- is_queue_full;
-        o_full <-- is_orders_full;
         IF draft = FALSE THEN
             oid := 0;
             ee := NoDraftInProgress
         ELSE
             non_empty <-- is_draft_nonempty;
             q_full <-- is_queue_full;
-            o_full <-- is_orders_full;
             
             IF non_empty = FALSE THEN
                 oid := 0;
@@ -98,8 +96,6 @@ ee, oid <-- place_order =
             ELSIF q_full = TRUE THEN
                 oid := 0;
                 ee := QueueIsFull
-            ELSIF o_full = TRUE THEN
-                ee := MaxAmmountOfOrdersReached
             ELSE
                 oid <-- place;
                 push(oid);
@@ -206,6 +202,72 @@ ok, ee <-- get_placed_element(ii) =
             ee := 0;
             ok := OutOfBounds
         END
+    END;
+    
+take_next_order =
+    VAR ii, slot, val, oid IN
+        oid <-- pop;
+        ii := 0;
+        slot := 0;
+        WHILE ii < PREPARING_SIZE DO
+            val := arr_preparing(ii);
+            IF val = 0 THEN
+                slot := ii
+            END;
+            ii := ii + 1
+        INVARIANT
+            ii : 0..PREPARING_SIZE &
+            slot : 0..(PREPARING_SIZE - 1) &
+            (#jj.(jj : 0..(ii - 1) & arr_preparing(jj) = 0) => arr_preparing(slot) = 0)
+        VARIANT
+            PREPARING_SIZE - ii
+        END;
+        
+        arr_preparing(slot) := oid;
+        prep_count := prep_count + 1
+    END;
+
+
+// Essas duas coisas ficaram extremamente complicaaaaaadas. Odeio fazer loop!!!!
+mark_order_ready(oid) =
+    VAR ii, p_slot, r_slot, val IN
+        ii := 0;
+        p_slot := 0;
+        WHILE ii < PREPARING_SIZE DO
+            val := arr_preparing(ii);
+            IF val = oid THEN
+                p_slot := ii
+            END;
+            ii := ii + 1
+        INVARIANT
+            ii : 0..PREPARING_SIZE &
+            p_slot : 0..(PREPARING_SIZE - 1) &
+            (#jj.(jj : 0..(ii - 1) & arr_preparing(jj) = oid) => arr_preparing(p_slot) = oid)
+        VARIANT
+            PREPARING_SIZE - ii
+        END;
+        
+        arr_preparing(p_slot) := 0;
+        prep_count := prep_count - 1;
+
+        ii := 0;
+        r_slot := 0;
+        WHILE ii < READY_SIZE DO
+            val := arr_ready(ii);
+            IF val = 0 THEN
+                r_slot := ii
+            END;
+            ii := ii + 1
+        INVARIANT
+            ii : 0..READY_SIZE &
+            r_slot : 0..(READY_SIZE - 1) &
+            (#jj.(jj : 0..(ii - 1) & arr_ready(jj) = 0) => arr_ready(r_slot) = 0)
+        VARIANT
+            READY_SIZE - ii
+        END;
+        arr_ready(r_slot) := oid;
+        ready_count := ready_count + 1
     END
+    
 
 END

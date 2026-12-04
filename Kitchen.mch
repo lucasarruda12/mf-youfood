@@ -27,12 +27,18 @@ INVARIANT
     ready <: NAT1 &
     card(ready) <= READY_SIZE &
     
+    // O que está sendo criado agora não tem estado
+    (has_draft = TRUE => current_ident /: (ran(placed) \/ preparing \/ ready)) &
     
-    // Tudo que está na fila tem dono
+    // Não tem interseção entre os estados
+    ran(placed) /\ preparing = {} &
+    ran(placed) /\ ready = {} &
+    preparing /\ ready = {} &
+    
+    // Todos os estados só contém pedidos válidos
     ran(placed) <: dom(who) &
-    
-    // O que está sendo criado agora não tem dono
-    (has_draft = TRUE => current_ident /: ran(placed))
+    preparing <: dom(who) &
+    ready <: dom(who)
     
 INITIALISATION
     placed := <> ||
@@ -54,6 +60,7 @@ ee, oid <-- place_order =
             oid := 0 ||
             ee := QueueIsFull
         ELSIF card(who) >= MAX_ORDERS THEN
+            oid := 0 ||
             ee := MaxAmmountOfOrdersReached
         ELSE
             oid <-- place ||
@@ -75,8 +82,6 @@ ee <-- create_order(aa, uu) =
             ee := DraftInProgress
         ELSIF size(placed) >= PLACED_SIZE THEN
             ee := QueueIsFull
-        ELSIF card(who) >= MAX_ORDERS THEN
-            ee := MaxAmmountOfOrdersReached
         ELSE
             create(aa, uu) ||
             ee := OK
@@ -94,6 +99,8 @@ ee <-- add_product_order(pp, qtd) =
             ee := InvalidProduct
         ELSIF qtd > MAXINT - what(current_ident)(pp) THEN
             ee := QuantityOverflow
+        ELSIF qtd = 0 THEN
+            ee := InvalidProduct
         ELSE
             add_product(pp, qtd) ||
             ee := OK
@@ -156,6 +163,26 @@ ok, ee <-- get_placed_element(ii) =
             ee := 0 ||
             ok := OutOfBounds
         END
+    END;
+
+take_next_order =
+    PRE
+        card(preparing) < PREPARING_SIZE &
+        card(placed) > 0
+    THEN
+        placed := tail(placed) ||
+        preparing := preparing \/ {first(placed)}
+    END;
+
+mark_order_ready(oid) =
+    PRE
+        oid : NAT1 &
+        oid : preparing &
+        card(ready) < READY_SIZE
+    THEN
+        preparing := preparing - {oid} ||
+        ready := ready \/ {oid}
     END
+
 
 END

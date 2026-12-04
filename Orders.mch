@@ -160,7 +160,7 @@ bb <-- is_draft =
     END;
 
 bb <-- is_orders_full =
-    IF current_ident = MAX_ORDERS THEN
+    IF card(who) = MAX_ORDERS THEN
         bb := TRUE
     ELSE
         bb := FALSE
