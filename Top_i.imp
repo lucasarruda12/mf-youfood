@@ -20,5 +20,36 @@ PROMOTES
     get_order_product_qtd,
     get_placed_size,
     get_placed_element
+    
+OPERATIONS
+    ee <-- kitchen_take_next_order =
+        VAR k_full, q_empty IN
+            q_empty <-- is_queue_empty;
+            k_full <-- is_kitchen_full;
+            
+            IF q_empty = TRUE THEN
+                ee := QueueIsEmpty
+            ELSIF k_full = TRUE THEN
+                ee := KitchenIsFull
+            ELSE
+                ee := OK;
+                take_next_order
+            END
+        END;
+    
+    ee <-- kitchen_ready_order(oid) =
+        VAR o_in_kitchen, c_full IN
+            o_in_kitchen <-- is_order_in_kitchen(oid);
+            c_full <-- is_counter_full;
+            IF o_in_kitchen = TRUE THEN
+                ee := InvalidOrderNumber
+            ELSIF c_full = TRUE THEN
+                ee := CounterIsFull
+            ELSE
+                ee := OK;
+                mark_order_ready(oid)
+            END
+        END
+    
 
 END

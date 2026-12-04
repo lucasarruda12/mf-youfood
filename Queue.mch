@@ -47,6 +47,16 @@ bb <-- is_queue_full =
         ELSE
             bb := FALSE
         END
+    END;
+    
+bb <-- is_queue_empty =
+    BEGIN
+        IF size(contents) = 0 THEN
+            bb := TRUE
+        ELSE
+            bb := FALSE
+        END
     END
+        
 
 END

@@ -11,6 +11,9 @@ SETS
         OK,
         OutOfBounds,
         QueueIsFull,
+    QueueIsEmpty,
+        KitchenIsFull,
+        CounterIsFull,
         InvalidOrderNumber,
         InvalidAddress,
         InvalidUser,
@@ -19,7 +22,7 @@ SETS
         MaxAmmountOfOrdersReached,
         NoDraftInProgress,
         EmptyOrder,
-        QuantityOverflow
+        QuantityOverflow        
         }
 
 END

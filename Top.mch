@@ -24,4 +24,29 @@ PROMOTES
     get_placed_size,
     get_placed_element
     
+OPERATIONS
+    ee <-- kitchen_take_next_order =
+        IF card(preparing) >= PREPARING_SIZE THEN
+          ee := KitchenIsFull
+        ELSIF card(placed) = 0 THEN
+          ee := QueueIsEmpty
+        ELSE
+            take_next_order ||
+            ee := OK
+        END;
+    
+    ee <-- kitchen_ready_order(oid) =
+        PRE
+            oid : NAT
+        THEN
+            IF card(ready) >= READY_SIZE THEN 
+                ee := CounterIsFull
+            ELSIF oid /: preparing THEN
+                ee := InvalidOrderNumber
+            ELSE
+                mark_order_ready(oid) ||
+                ee := OK
+            END
+        END
+
 END

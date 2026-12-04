@@ -14,6 +14,10 @@ IMPORTS
     Orders,
     Queue
     
+PROMOTES
+    is_queue_full,
+    is_queue_empty
+    
 CONCRETE_VARIABLES
     arr_preparing,
     prep_count,
@@ -204,6 +208,7 @@ ok, ee <-- get_placed_element(ii) =
         END
     END;
     
+// Essas duas coisas ficaram extremamente complicaaaaaadas. Odeio fazer loop!!!!
 take_next_order =
     VAR ii, slot, val, oid IN
         oid <-- pop;
@@ -228,7 +233,6 @@ take_next_order =
     END;
 
 
-// Essas duas coisas ficaram extremamente complicaaaaaadas. Odeio fazer loop!!!!
 mark_order_ready(oid) =
     VAR ii, p_slot, r_slot, val IN
         ii := 0;
@@ -267,7 +271,78 @@ mark_order_ready(oid) =
         END;
         arr_ready(r_slot) := oid;
         ready_count := ready_count + 1
-    END
+    END;
+
+bb <-- is_kitchen_empty =
+    IF prep_count = 0 THEN
+        bb := TRUE
+    ELSE
+        bb := FALSE
+    END;
+
+bb <-- is_kitchen_full =
+    IF prep_count = PREPARING_SIZE THEN
+        bb := TRUE
+    ELSE
+        bb := FALSE
+    END;
+
+bb <-- is_order_in_kitchen(oid) =
+        BEGIN
+        bb := FALSE;
     
+        VAR ii, val IN
+            ii := 0;
+            WHILE ii < PREPARING_SIZE DO
+                val := arr_preparing(ii);
+                IF val = oid THEN
+                    bb := TRUE
+                END;
+                ii := ii + 1
+            INVARIANT
+                ii : 0..PREPARING_SIZE &
+                bb : BOOL &
+                (bb = TRUE <=> #jj.(jj : 0..(ii - 1) & arr_preparing(jj) = oid))
+            VARIANT
+                PREPARING_SIZE - ii
+            END
+        END  
+    END;
+    
+bb <-- is_counter_empty =
+    IF ready_count = 0 THEN
+        bb := TRUE
+    ELSE
+        bb := FALSE
+    END;
+
+bb <-- is_counter_full =
+    IF ready_count = READY_SIZE THEN
+        bb := TRUE
+    ELSE
+        bb := FALSE
+    END;
+
+bb <-- is_order_in_counter(oid) =
+    BEGIN
+        bb := FALSE;
+    
+        VAR ii, val IN
+            ii := 0;
+            WHILE ii < READY_SIZE DO
+                val := arr_ready(ii);
+                IF val = oid THEN
+                    bb := TRUE
+                END;
+                ii := ii + 1
+            INVARIANT
+                ii : 0..READY_SIZE &
+                bb : BOOL &
+                (bb = TRUE <=> #jj.(jj : 0..(ii - 1) & arr_ready(jj) = oid))
+            VARIANT
+                READY_SIZE - ii
+            END
+        END  
+    END
 
 END

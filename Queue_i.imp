@@ -87,7 +87,15 @@ bb <-- is_queue_full =
         ELSE
             bb := FALSE
         END
-    END
+    END;
 
+bb <-- is_queue_empty =
+    BEGIN
+        IF sze = 0 THEN
+            bb := TRUE
+        ELSE
+            bb := FALSE
+        END
+    END
 
 END

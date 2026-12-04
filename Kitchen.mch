@@ -182,7 +182,70 @@ mark_order_ready(oid) =
     THEN
         preparing := preparing - {oid} ||
         ready := ready \/ {oid}
-    END
+    END;
+    
+bb <-- is_queue_empty =
+    IF size(placed) = 0 THEN
+        bb := TRUE
+    ELSE
+        bb := FALSE
+    END;
+    
+bb <-- is_queue_full =
+    IF size(placed) = PLACED_SIZE THEN
+        bb := TRUE
+    ELSE
+        bb := FALSE
+    END;
 
+bb <-- is_kitchen_empty =
+    IF card(preparing) = 0 THEN
+        bb := TRUE
+    ELSE
+        bb := FALSE
+    END;
+
+bb <-- is_kitchen_full =
+    IF card(preparing) = PREPARING_SIZE THEN
+        bb := TRUE
+    ELSE
+        bb := FALSE
+    END;
+
+bb <-- is_order_in_kitchen(oid) =
+    PRE
+        oid : NAT1
+    THEN
+        IF oid : preparing THEN
+            bb := TRUE
+        ELSE
+            bb := FALSE
+        END
+    END;
+    
+bb <-- is_counter_empty =
+    IF card(ready) = 0 THEN
+        bb := TRUE
+    ELSE
+        bb := FALSE
+    END;
+
+bb <-- is_counter_full =
+    IF card(ready) = READY_SIZE THEN
+        bb := TRUE
+    ELSE
+        bb := FALSE
+    END;
+
+bb <-- is_order_in_counter(oid) =
+    PRE
+        oid : NAT1
+    THEN
+        IF oid : ready THEN
+            bb := TRUE
+        ELSE
+            bb := FALSE
+        END
+    END
 
 END
