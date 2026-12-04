@@ -19,7 +19,7 @@ VALUES
     USER = 0..100;
     default_addr = 0;
     default_user = 0;
-    NUM_PRODUCTS = 5;
+    NUM_PRODUCTS = 7;
     PLACED_SIZE = 30;
     PREPARING_SIZE = 5;
     READY_SIZE = 10
