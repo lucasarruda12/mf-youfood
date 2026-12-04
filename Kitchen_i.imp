@@ -343,6 +343,26 @@ bb <-- is_order_in_counter(oid) =
                 READY_SIZE - ii
             END
         END  
-    END
+    END;
+    
+    
+   ss <-- get_preparing_size =
+    BEGIN
+        ss := prep_count
+    END;
 
+pp <-- get_preparing_element(ii) =
+    BEGIN
+        pp := arr_preparing(ii)
+    END;
+
+ss <-- get_ready_size =
+    BEGIN
+        ss := ready_count
+    END;
+
+pp <-- get_ready_element(ii) =
+    BEGIN        
+        pp := arr_ready(ii)
+    END
 END

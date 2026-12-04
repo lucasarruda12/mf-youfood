@@ -10,7 +10,6 @@
 #define MAX_DRIVERS 10
 #define MAX_ITEMS 5
 
-// Map your Context.h enum constants to readable labels for the TUI selector
 typedef struct {
     Context__USER val;
     const char *label;
@@ -53,6 +52,12 @@ static const int NUM_PRODUCTS = sizeof(PRODUCT_OPTIONS) / sizeof(PRODUCT_OPTIONS
 
 // --- Data Structures ---
 
+typedef enum {
+    PANE_PLACED = 0,
+    PANE_PREPARING = 1,
+    PANE_READY = 2
+} ActivePane;
+
 typedef struct {
     int id;
     char client[50];
@@ -76,13 +81,9 @@ typedef struct {
     int bag_count;
 } Driver;
 
-// --- Sample Data Initialization (for Late & Drivers panes) ---
+// --- Sample Data Initialization (for Drivers pane) ---
 
-void init_sample_data(Order late[], int *l_count, Driver drivers[], int *d_count) {
-    *l_count = 2;
-    late[0] = (Order){98, "Evan Wright", "404 Not Found Blvd", {"2x Pad Thai", "1x Spring Rolls"}, 2, 48};
-    late[1] = (Order){99, "Fiona Gallagher", "2119 N Wallace St", {"1x Family Lasagna"}, 1, 55};
-
+void init_sample_drivers(Driver drivers[], int *d_count) {
     *d_count = 3;
     drivers[0] = (Driver){1, "Marcus Vance", DRIVER_DELIVERING, {
         {95, "George Miller", "12 Fury Road", {"1x BBQ Ribs"}, 1, 30},
@@ -97,13 +98,16 @@ const char *error_to_str(Error__ERROR err) {
         case Error__OK:                        return "OK";
         case Error__InvalidAddress:            return "Invalid address!";
         case Error__InvalidUser:               return "Invalid user!";
-        case Error__DraftInProgress:           return "A draft is already in progress!";
+        case Error__DraftInProgress:           return "A draft is alcounter in progress!";
         case Error__NoDraftInProgress:         return "No draft in progress!";
         case Error__MaxAmmountOfOrdersReached: return "Max amount of orders reached!";
         case Error__InvalidProduct:            return "Select a valid product!";
         case Error__EmptyOrder:                return "Add at least one product first!";
         case Error__QueueIsFull:               return "Placed queue is full!";
-        case Error__InvalidOrderNumber:        return "Invalid order number!";
+        case Error__QueueIsEmpty:              return "Placed queue is empty!";
+        case Error__KitchenIsFull:             return "Kitchen kitchen slots are full!";
+        case Error__CounterIsFull:             return "Ready counter is full!";
+        case Error__InvalidOrderNumber:        return "Order is not in kitchen list!";
         case Error__OutOfBounds:               return "Value out of bounds!";
         default:                               return "Operation failed!";
     }
@@ -125,16 +129,24 @@ const char *get_addr_label(Context__ADDRESS aa) {
 
 // --- UI Rendering Helpers ---
 
-void draw_box_with_title(WINDOW *win, const char *title, int color_pair) {
-    wattron(win, COLOR_PAIR(color_pair));
+void draw_box_with_title(WINDOW *win, const char *title, int color_pair, bool active) {
+    if (active) {
+        wattron(win, COLOR_PAIR(color_pair) | A_BOLD);
+    } else {
+        wattron(win, COLOR_PAIR(color_pair));
+    }
     box(win, 0, 0);
-    mvwprintw(win, 0, 2, " %s ", title);
-    wattroff(win, COLOR_PAIR(color_pair));
+    mvwprintw(win, 0, 2, " %s%s ", active ? "* " : "", title);
+    if (active) {
+        wattroff(win, COLOR_PAIR(color_pair) | A_BOLD);
+    } else {
+        wattroff(win, COLOR_PAIR(color_pair));
+    }
 }
 
-void render_queue(WINDOW *win, int selected_idx) {
+void render_placed_queue(WINDOW *win, int selected_idx, bool is_active) {
     werase(win);
-    draw_box_with_title(win, "PLACED ORDER QUEUE (Use Left/Right Arrows)", 1);
+    draw_box_with_title(win, "PLACED QUEUE (FIFO)", 1, is_active);
 
     int max_y, max_x;
     getmaxyx(win, max_y, max_x);
@@ -144,7 +156,8 @@ void render_queue(WINDOW *win, int selected_idx) {
     Error__ERROR ok;
     int32_t q_size = 0;
     Top__get_placed_size(&ok, &q_size);
-    if (ok != Error__OK) {
+    if (ok != Error__OK || q_size <= 0) {
+        mvwprintw(win, y, x, "(empty)");
         wrefresh(win);
         return;
     }
@@ -159,42 +172,123 @@ void render_queue(WINDOW *win, int selected_idx) {
         if (x + (int)strlen(label) >= max_x - 2) break;
 
         if ((i - 1) == selected_idx) {
-            wattron(win, A_REVERSE | A_BOLD | COLOR_PAIR(2));
+            int attr = is_active ? (A_REVERSE | A_BOLD | COLOR_PAIR(1)) : A_UNDERLINE;
+            wattron(win, attr);
             mvwprintw(win, y, x, "%s", label);
-            wattroff(win, A_REVERSE | A_BOLD | COLOR_PAIR(2));
+            wattroff(win, attr);
         } else {
             mvwprintw(win, y, x, "%s", label);
         }
-        x += strlen(label) + 2;
+        x += (int)strlen(label) + 2;
     }
     wrefresh(win);
 }
 
-void render_details(WINDOW *win, int selected_idx) {
+void render_kitchen(WINDOW *win, int selected_idx, bool is_active) {
     werase(win);
-    draw_box_with_title(win, "ORDER DETAILS", 2);
+    draw_box_with_title(win, "PREPARING ORDERS", 4, is_active);
 
     int max_y, max_x;
     getmaxyx(win, max_y, max_x);
 
-    Error__ERROR err;
-    int32_t q_size = 0;
-    Top__get_placed_size(&err, &q_size);
+    Error__ERROR ok;
+    int32_t p_size = 0;
+    Top__get_kitchen_size(&ok, &p_size);
+    if (ok != Error__OK || p_size <= 0) {
+        mvwprintw(win, 2, 2, "(none kitchen)");
+        wrefresh(win);
+        return;
+    }
 
-    if (err != Error__OK || q_size <= 0 || selected_idx < 0 || selected_idx >= q_size) {
+    int row = 2;
+    for (int32_t i = 1; i <= p_size; i++) {
+        if (row >= max_y - 1) break;
+        int32_t order_id = 0;
+        Top__get_kitchen_element(i, &ok, &order_id);
+        if (ok != Error__OK) continue;
+
+        int32_t prods = 0;
+        Context__ADDRESS aa = Context__default_addr;
+        Context__USER uu = Context__default_user;
+        Top__get_order_info(order_id, &ok, &prods, &aa, &uu);
+
+        bool sel = ((i - 1) == selected_idx);
+        if (sel) {
+            wattron(win, is_active ? (A_REVERSE | A_BOLD | COLOR_PAIR(4)) : (A_BOLD | COLOR_PAIR(4)));
+        }
+        mvwprintw(win, row, 2, "%s #%d - %.*s (%d items) ",
+                  sel ? ">" : " ",
+                  order_id,
+                  max_x - 24,
+                  get_user_label(uu),
+                  prods);
+        if (sel) {
+            wattroff(win, is_active ? (A_REVERSE | A_BOLD | COLOR_PAIR(4)) : (A_BOLD | COLOR_PAIR(4)));
+        }
+        row++;
+    }
+    wrefresh(win);
+}
+
+void render_counter(WINDOW *win, int selected_idx, bool is_active) {
+    werase(win);
+    draw_box_with_title(win, "READY ORDERS", 2, is_active);
+
+    int max_y, max_x;
+    getmaxyx(win, max_y, max_x);
+
+    Error__ERROR ok;
+    int32_t r_size = 0;
+    Top__get_counter_size(&ok, &r_size);
+    if (ok != Error__OK || r_size <= 0) {
+        mvwprintw(win, 2, 2, "(none counter)");
+        wrefresh(win);
+        return;
+    }
+
+    int row = 2;
+    for (int32_t i = 1; i <= r_size; i++) {
+        if (row >= max_y - 1) break;
+        int32_t order_id = 0;
+        Top__get_counter_element(i, &ok, &order_id);
+        if (ok != Error__OK) continue;
+
+        int32_t prods = 0;
+        Context__ADDRESS aa = Context__default_addr;
+        Context__USER uu = Context__default_user;
+        Top__get_order_info(order_id, &ok, &prods, &aa, &uu);
+
+        bool sel = ((i - 1) == selected_idx);
+        if (sel) {
+            wattron(win, is_active ? (A_REVERSE | A_BOLD | COLOR_PAIR(2)) : (A_BOLD | COLOR_PAIR(2)));
+        }
+        mvwprintw(win, row, 2, "%s #%d -> %.*s ",
+                  sel ? ">" : " ",
+                  order_id,
+                  max_x - 14,
+                  get_addr_label(aa));
+        if (sel) {
+            wattroff(win, is_active ? (A_REVERSE | A_BOLD | COLOR_PAIR(2)) : (A_BOLD | COLOR_PAIR(2)));
+        }
+        row++;
+    }
+    wrefresh(win);
+}
+
+void render_details(WINDOW *win, int32_t order_id, const char *state_label) {
+    werase(win);
+    draw_box_with_title(win, "ORDER DETAILS", 2, false);
+
+    int max_y, max_x;
+    getmaxyx(win, max_y, max_x);
+
+    if (order_id <= 0) {
         mvwprintw(win, 2, 2, "No order selected.");
         wrefresh(win);
         return;
     }
 
-    int32_t order_id = 0;
-    Top__get_placed_element(selected_idx + 1, &err, &order_id);
-    if (err != Error__OK) {
-        mvwprintw(win, 2, 2, "Unable to read queue element.");
-        wrefresh(win);
-        return;
-    }
-
+    Error__ERROR err;
     int32_t distinct_products = 0;
     Context__USER uu = Context__default_user;
     Context__ADDRESS aa = Context__default_addr;
@@ -210,7 +304,7 @@ void render_details(WINDOW *win, int selected_idx) {
     mvwprintw(win, 2, 2, "Order ID: #%d (%d item types)", order_id, distinct_products);
     wattroff(win, A_BOLD);
 
-    mvwprintw(win, 3, 2, "State:    PLACED");
+    mvwprintw(win, 3, 2, "State:    %s", state_label);
     mvwprintw(win, 4, 2, "Client:   %.*s", max_x - 14, get_user_label(uu));
     mvwprintw(win, 5, 2, "Address:  %.*s", max_x - 14, get_addr_label(aa));
 
@@ -232,30 +326,9 @@ void render_details(WINDOW *win, int selected_idx) {
     wrefresh(win);
 }
 
-void render_late(WINDOW *win, Order late[], int count) {
-    werase(win);
-    draw_box_with_title(win, "LATE ORDERS (!)", 3);
-
-    int max_y, max_x;
-    getmaxyx(win, max_y, max_x);
-
-    int row = 2;
-    for (int i = 0; i < count; i++) {
-        if (row + 2 >= max_y) break;
-
-        wattron(win, COLOR_PAIR(3) | A_BOLD);
-        mvwprintw(win, row, 2, "#%d - %s (%d mins elapsed)", late[i].id, late[i].client, late[i].minutes_elapsed);
-        wattroff(win, COLOR_PAIR(3) | A_BOLD);
-
-        mvwprintw(win, row + 1, 4, "Addr: %.*s", max_x - 12, late[i].address);
-        row += 3;
-    }
-    wrefresh(win);
-}
-
 void render_drivers(WINDOW *win, Driver drivers[], int count) {
     werase(win);
-    draw_box_with_title(win, "DELIVERY DRIVERS & BAGS", 4);
+    draw_box_with_title(win, "DELIVERY DRIVERS & BAGS", 4, false);
 
     int max_y, max_x;
     getmaxyx(win, max_y, max_x);
@@ -317,7 +390,6 @@ void open_new_order_modal(void) {
     WINDOW *modal = newwin(modal_h, modal_w, start_y, start_x);
     keypad(modal, TRUE);
 
-    // Fields: 0=User, 1=Addr, 2=Product, 3=Qty, 4=[Add Product], 5=[Confirm & Send]
     int field = 0;
     int user_idx = (NUM_USERS > 1) ? 1 : 0;
     int addr_idx = (NUM_ADDRS > 1) ? 1 : 0;
@@ -330,39 +402,32 @@ void open_new_order_modal(void) {
 
     while (1) {
         werase(modal);
-        draw_box_with_title(modal, has_draft ? "NEW ORDER (Draft Active)" : "NEW ORDER", 2);
+        draw_box_with_title(modal, has_draft ? "NEW ORDER (Draft Active)" : "NEW ORDER", 2, true);
 
-        // Field 0: User (locked once draft is created)
         if (field == 0) wattron(modal, A_REVERSE | A_BOLD);
         mvwprintw(modal, 2, 3, "User:     < %-30s >", USER_OPTIONS[user_idx].label);
         if (field == 0) wattroff(modal, A_REVERSE | A_BOLD);
 
-        // Field 1: Address (locked once draft is created)
         if (field == 1) wattron(modal, A_REVERSE | A_BOLD);
         mvwprintw(modal, 4, 3, "Address:  < %-30s >", ADDR_OPTIONS[addr_idx].label);
         if (field == 1) wattroff(modal, A_REVERSE | A_BOLD);
 
-        // Field 2: Product
         if (field == 2) wattron(modal, A_REVERSE | A_BOLD);
         mvwprintw(modal, 6, 3, "Product:  < %-30s >", PRODUCT_OPTIONS[prod_idx].label);
         if (field == 2) wattroff(modal, A_REVERSE | A_BOLD);
 
-        // Field 3: Quantity
         if (field == 3) wattron(modal, A_REVERSE | A_BOLD);
         mvwprintw(modal, 8, 3, "Quantity: < %-30d >", qty_val);
         if (field == 3) wattroff(modal, A_REVERSE | A_BOLD);
 
-        // Field 4: Add Item button
         if (field == 4) wattron(modal, A_REVERSE | A_BOLD | COLOR_PAIR(4));
         mvwprintw(modal, 10, 3, "[ + Add Product ]");
         if (field == 4) wattroff(modal, A_REVERSE | A_BOLD | COLOR_PAIR(4));
 
-        // Field 5: Confirm Order button
         if (field == 5) wattron(modal, A_REVERSE | A_BOLD | COLOR_PAIR(2));
         mvwprintw(modal, 12, 3, "[ Confirm & Send to Queue ]");
         if (field == 5) wattroff(modal, A_REVERSE | A_BOLD | COLOR_PAIR(2));
 
-        // Feedback line
         if (status_msg[0] != '\0') {
             wattron(modal, COLOR_PAIR(status_color) | A_BOLD);
             mvwprintw(modal, 14, 3, "%.*s", modal_w - 6, status_msg);
@@ -447,11 +512,10 @@ void open_new_order_modal(void) {
 // --- Main Application Loop ---
 
 int main(void) {
-    Order late[MAX_ORDERS];
     Driver drivers[MAX_DRIVERS];
-    int l_count = 0, d_count = 0;
+    int d_count = 0;
 
-    init_sample_data(late, &l_count, drivers, &d_count);
+    init_sample_drivers(drivers, &d_count);
 
     Context__INITIALISATION();
     Error__INITIALISATION();
@@ -471,12 +535,19 @@ int main(void) {
         init_pair(4, COLOR_YELLOW, COLOR_BLACK);
     }
 
-    int selected_idx = 0;
+    ActivePane active_pane = PANE_PLACED;
+    int sel_placed = 0;
+    int sel_kitchen = 0;
+    int sel_counter = 0;
+
+    char footer_msg[96] = "";
+    int footer_color = 2;
     int ch;
 
     WINDOW *win_queue = NULL;
     WINDOW *win_details = NULL;
-    WINDOW *win_late = NULL;
+    WINDOW *win_kitchen = NULL;
+    WINDOW *win_counter = NULL;
     WINDOW *win_drivers = NULL;
 
     int prev_h = 0, prev_w = 0;
@@ -488,69 +559,152 @@ int main(void) {
         if (h != prev_h || w != prev_w) {
             if (win_queue) delwin(win_queue);
             if (win_details) delwin(win_details);
-            if (win_late) delwin(win_late);
+            if (win_kitchen) delwin(win_kitchen);
+            if (win_counter) delwin(win_counter);
             if (win_drivers) delwin(win_drivers);
 
             clear();
             refresh();
 
-            int queue_h   = h / 6;
-            int left_w    = (w * 2) / 5;
-            int right_w   = w - left_w;
-            int details_h = (h * 2) / 6;
-            int late_h    = h - queue_h - details_h;
-            int drivers_h = h - queue_h;
+            int queue_h     = h / 6;
+            int left_w      = (w * 2) / 5;
+            int right_w     = w - left_w;
+            int body_h      = h - queue_h - 1; // reserve bottom line for status/controls
+            int details_h   = (body_h * 2) / 5;
+            int remaining_h = body_h - details_h;
+            int kitchen_h = remaining_h / 2;
+            int counter_h     = remaining_h - kitchen_h;
 
-            win_queue   = newwin(queue_h, w, 0, 0);
-            win_details = newwin(details_h, left_w, queue_h, 0);
-            win_late    = newwin(late_h, left_w, queue_h + details_h, 0);
-            win_drivers = newwin(drivers_h, right_w, queue_h, left_w);
+            win_queue     = newwin(queue_h, w, 0, 0);
+            win_details   = newwin(details_h, left_w, queue_h, 0);
+            win_kitchen = newwin(kitchen_h, left_w, queue_h + details_h, 0);
+            win_counter     = newwin(counter_h, left_w, queue_h + details_h + kitchen_h, 0);
+            win_drivers   = newwin(body_h, right_w, queue_h, left_w);
 
             prev_h = h;
             prev_w = w;
         }
 
-        Error__ERROR q_err;
-        int32_t live_q_size = 0;
-        Top__get_placed_size(&q_err, &live_q_size);
+        Error__ERROR q_err, p_err, r_err;
+        int32_t placed_sz = 0, prep_sz = 0, counter_sz = 0;
+        Top__get_placed_size(&q_err, &placed_sz);
+        Top__get_kitchen_size(&p_err, &prep_sz);
+        Top__get_counter_size(&r_err, &counter_sz);
 
-        if (q_err == Error__OK && live_q_size > 0) {
-            if (selected_idx >= live_q_size) {
-                selected_idx = live_q_size - 1;
-            }
+        if (q_err == Error__OK && placed_sz > 0) {
+            if (sel_placed >= placed_sz) sel_placed = placed_sz - 1;
         } else {
-            selected_idx = 0;
+            sel_placed = 0;
         }
 
-        render_queue(win_queue, selected_idx);
-        render_details(win_details, selected_idx);
-        render_late(win_late, late, l_count);
+        if (p_err == Error__OK && prep_sz > 0) {
+            if (sel_kitchen >= prep_sz) sel_kitchen = prep_sz - 1;
+        } else {
+            sel_kitchen = 0;
+        }
+
+        if (r_err == Error__OK && counter_sz > 0) {
+            if (sel_counter >= counter_sz) sel_counter = counter_sz - 1;
+        } else {
+            sel_counter = 0;
+        }
+
+        // Resolve currently selected order ID for the Details pane
+        int32_t inspected_oid = 0;
+        const char *inspected_state = "NONE";
+        Error__ERROR tmp_err;
+
+        if (active_pane == PANE_PLACED && placed_sz > 0) {
+            Top__get_placed_element(sel_placed + 1, &tmp_err, &inspected_oid);
+            inspected_state = "PLACED";
+        } else if (active_pane == PANE_PREPARING && prep_sz > 0) {
+            Top__get_kitchen_element(sel_kitchen + 1, &tmp_err, &inspected_oid);
+            inspected_state = "PREPARING";
+        } else if (active_pane == PANE_READY && counter_sz > 0) {
+            Top__get_counter_element(sel_counter + 1, &tmp_err, &inspected_oid);
+            inspected_state = "READY";
+        }
+
+        render_placed_queue(win_queue, sel_placed, active_pane == PANE_PLACED);
+        render_details(win_details, inspected_oid, inspected_state);
+        render_kitchen(win_kitchen, sel_kitchen, active_pane == PANE_PREPARING);
+        render_counter(win_counter, sel_counter, active_pane == PANE_READY);
         render_drivers(win_drivers, drivers, d_count);
 
-        mvprintw(h - 1, 2, "Controls: [Left/Right] Select Order | [n] New Order | [q] Quit");
+        move(h - 1, 0);
+        clrtoeol();
+        mvprintw(h - 1, 2, "[Tab] Pane | [<-/->] Sel | [n] New | [t] Take Next | [r] Ready | [q] Quit");
+        if (footer_msg[0] != '\0') {
+            attron(COLOR_PAIR(footer_color) | A_BOLD);
+            mvprintw(h - 1, w - (int)strlen(footer_msg) - 2, "%s", footer_msg);
+            attroff(COLOR_PAIR(footer_color) | A_BOLD);
+        }
         refresh();
 
         ch = getch();
+        footer_msg[0] = '\0';
+
         if (ch == 'q' || ch == 'Q') {
             break;
+        } else if (ch == '\t') {
+            active_pane = (ActivePane)((active_pane + 1) % 3);
         } else if (ch == 'n' || ch == 'N') {
             open_new_order_modal();
             prev_h = 0;
             prev_w = 0;
+        } else if (ch == 't' || ch == 'T') {
+            // Peek head of placed queue for feedback, then call Top__kitchen_take_next_order
+            int32_t next_oid = 0;
+            if (placed_sz > 0) {
+                Top__get_placed_element(1, &tmp_err, &next_oid);
+            }
+            Error__ERROR err = Error__OK;
+            Top__kitchen_take_next_order(&err);
+            if (err == Error__OK) {
+                snprintf(footer_msg, sizeof(footer_msg), "Preparing #%d!", next_oid);
+                footer_color = 2;
+                active_pane = PANE_PREPARING;
+            } else {
+                snprintf(footer_msg, sizeof(footer_msg), "%s", error_to_str(err));
+                footer_color = 3;
+            }
+        } else if (ch == 'r' || ch == 'R') {
+            int32_t target_oid = 0;
+            if (prep_sz > 0) {
+                Top__get_kitchen_element(sel_kitchen + 1, &tmp_err, &target_oid);
+            }
+            Error__ERROR err = Error__OK;
+            Top__kitchen_ready_order(target_oid, &err);
+            if (err == Error__OK) {
+                snprintf(footer_msg, sizeof(footer_msg), "Order #%d READY!", target_oid);
+                footer_color = 2;
+            } else {
+                snprintf(footer_msg, sizeof(footer_msg), "%s", error_to_str(err));
+                footer_color = 3;
+            }
         } else if (ch == KEY_LEFT) {
-            if (q_err == Error__OK && live_q_size > 0) {
-                selected_idx = (selected_idx - 1 + live_q_size) % live_q_size;
+            if (active_pane == PANE_PLACED && placed_sz > 0) {
+                sel_placed = (sel_placed - 1 + placed_sz) % placed_sz;
+            } else if (active_pane == PANE_PREPARING && prep_sz > 0) {
+                sel_kitchen = (sel_kitchen - 1 + prep_sz) % prep_sz;
+            } else if (active_pane == PANE_READY && counter_sz > 0) {
+                sel_counter = (sel_counter - 1 + counter_sz) % counter_sz;
             }
         } else if (ch == KEY_RIGHT) {
-            if (q_err == Error__OK && live_q_size > 0) {
-                selected_idx = (selected_idx + 1) % live_q_size;
+            if (active_pane == PANE_PLACED && placed_sz > 0) {
+                sel_placed = (sel_placed + 1) % placed_sz;
+            } else if (active_pane == PANE_PREPARING && prep_sz > 0) {
+                sel_kitchen = (sel_kitchen + 1) % prep_sz;
+            } else if (active_pane == PANE_READY && counter_sz > 0) {
+                sel_counter = (sel_counter + 1) % counter_sz;
             }
         }
     }
 
     delwin(win_queue);
     delwin(win_details);
-    delwin(win_late);
+    delwin(win_kitchen);
+    delwin(win_counter);
     delwin(win_drivers);
     endwin();
 

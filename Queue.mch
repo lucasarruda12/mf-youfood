@@ -33,8 +33,7 @@ ss <-- get_size =
 
 ee <-- get_element(ii) =
     PRE
-        ii : NAT &
-        ii > 0 &
+        ii : NAT1 &
         ii <= size(contents)
     THEN
         ee := contents(ii)

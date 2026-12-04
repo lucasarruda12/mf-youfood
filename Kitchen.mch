@@ -246,6 +246,42 @@ bb <-- is_order_in_counter(oid) =
         ELSE
             bb := FALSE
         END
+    END;
+
+ss <-- get_preparing_size =
+    BEGIN
+        ss := card(preparing)
+    END;
+
+pp <-- get_preparing_element(ii) =
+    PRE
+        ii : NAT &
+        ii < PREPARING_SIZE
+    THEN
+        ANY res WHERE
+            res : NAT &
+            res : preparing \/ {0}
+        THEN
+            pp := res
+        END
+    END;
+
+ss <-- get_ready_size =
+    BEGIN
+        ss := card(ready)
+    END;
+
+pp <-- get_ready_element(ii) =
+    PRE
+        ii : NAT &
+        ii < READY_SIZE
+    THEN
+        ANY res WHERE
+            res : NAT &
+            res : ready \/ {0}
+        THEN
+            pp := res
+        END
     END
 
 END

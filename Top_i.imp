@@ -49,7 +49,56 @@ OPERATIONS
                 ee := OK;
                 mark_order_ready(oid)
             END
-        END
+        END;
     
-
+    
+    ee, ss <-- get_kitchen_size =
+        BEGIN
+            ee := OK;
+            ss <-- get_preparing_size
+        END;
+        
+    // Não sei se isso é a forma mais bonita de resolver... mas funciona :P
+    // Eu quero expor um método pra ui conseguir pegar cada elemento do array, mas a máquina abstrata não sabe que isso aqui é um array... então pra ela qualquer um serve.
+    ee, oid <-- get_kitchen_element(ii) =
+        VAR f_oid IN 
+            IF ii = 0 or ii > PREPARING_SIZE THEN
+                oid := 0;
+                ee := OutOfBounds
+            ELSE
+                f_oid <-- get_preparing_element(ii);
+                IF f_oid = 0 THEN
+                    oid := 0;
+                    ee := OutOfBounds
+                ELSE
+                    oid := f_oid;
+                    ee := OK
+                END
+            END
+        END;
+    
+    ee, ss <-- get_counter_size =
+        BEGIN
+            ee := OK;
+            ss <-- get_ready_size
+        END;
+        
+        
+   ee, oid <-- get_counter_element(ii) =
+        VAR f_oid IN
+            
+            IF ii = 0 or ii > READY_SIZE THEN
+                oid := 0;
+                ee := OutOfBounds
+            ELSE
+                f_oid <-- get_ready_element(ii);
+                IF f_oid = 0 THEN
+                    oid := 0;
+                    ee := OutOfBounds
+                ELSE
+                    oid := f_oid;
+                    ee := OK
+                END
+            END
+        END
 END
