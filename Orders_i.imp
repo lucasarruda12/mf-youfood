@@ -218,6 +218,20 @@ bb <-- is_draft =
         bb := has_draft
     END;
     
+bb <-- is_orders_full =
+    VAR cnt IN
+        IF has_draft = TRUE THEN
+            cnt := curr_id + 1
+        ELSE
+            cnt := curr_id
+        END;
+        IF cnt >= MAX_ORDERS THEN
+            bb := TRUE
+        ELSE
+            bb := FALSE
+        END
+    END;
+    
 qtd <-- get_curr_qtd(pp) =
     VAR idx, pidx, slot IN
         idx := curr_id;

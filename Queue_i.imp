@@ -80,7 +80,7 @@ ee <-- get_element(ii) =
         ee := array((pos + ii - 1) mod PLACED_SIZE)
     END;
     
-bb <-- is_full =
+bb <-- is_queue_full =
     BEGIN
         IF sze = PLACED_SIZE THEN
             bb := TRUE

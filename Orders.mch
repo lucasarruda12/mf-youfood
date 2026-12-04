@@ -159,6 +159,13 @@ bb <-- is_draft =
         bb := has_draft
     END;
 
+bb <-- is_orders_full =
+    IF current_ident = MAX_ORDERS THEN
+        bb := TRUE
+    ELSE
+        bb := FALSE
+    END;
+
 qtd <-- get_curr_qtd(pp) =
     PRE
         pp : PRODUCT &

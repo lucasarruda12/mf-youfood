@@ -80,36 +80,40 @@ INITIALISATION
 OPERATIONS
     
 ee, oid <-- place_order =
-    VAR draft, non_empty, q_sze IN
+    VAR draft, non_empty, q_full, o_full IN
         draft <-- is_draft;
+        q_full <-- is_queue_full;
+        o_full <-- is_orders_full;
         IF draft = FALSE THEN
-            
             oid := 0;
             ee := NoDraftInProgress
         ELSE
             non_empty <-- is_draft_nonempty;
+            q_full <-- is_queue_full;
+            o_full <-- is_orders_full;
+            
             IF non_empty = FALSE THEN
                 oid := 0;
                 ee := EmptyOrder
+            ELSIF q_full = TRUE THEN
+                oid := 0;
+                ee := QueueIsFull
+            ELSIF o_full = TRUE THEN
+                ee := MaxAmmountOfOrdersReached
             ELSE
-                q_sze <-- get_size;
-                IF q_sze >= PLACED_SIZE THEN
-                    oid := 0;
-                    ee := QueueIsFull
-                ELSE
-                    oid <-- place;
-                    push(oid);
-                    ee := OK
-                END
+                oid <-- place;
+                push(oid);
+                ee := OK
             END
         END
     END;
 
 
 ee <-- create_order(aa, uu) =
-    VAR draft, full IN
+    VAR draft, q_full, o_full IN
         draft <-- is_draft;
-        full <-- is_full;
+        q_full <-- is_queue_full;
+        o_full <-- is_orders_full;
         
         IF aa = default_addr THEN
             ee := InvalidAddress
@@ -117,7 +121,9 @@ ee <-- create_order(aa, uu) =
             ee := InvalidUser
         ELSIF draft = TRUE THEN
             ee := DraftInProgress
-        ELSIF full = TRUE THEN
+        ELSIF q_full = TRUE THEN
+            ee := QueueIsFull
+        ELSIF o_full = TRUE THEN
             ee := MaxAmmountOfOrdersReached
         ELSE
             create(aa, uu);

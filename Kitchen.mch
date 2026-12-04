@@ -53,6 +53,8 @@ ee, oid <-- place_order =
         ELSIF size(placed) >= PLACED_SIZE THEN
             oid := 0 ||
             ee := QueueIsFull
+        ELSIF card(who) >= MAX_ORDERS THEN
+            ee := MaxAmmountOfOrdersReached
         ELSE
             oid <-- place ||
             placed := placed <- current_ident ||
@@ -71,6 +73,8 @@ ee <-- create_order(aa, uu) =
             ee := InvalidUser
         ELSIF has_draft = TRUE THEN
             ee := DraftInProgress
+        ELSIF size(placed) >= PLACED_SIZE THEN
+            ee := QueueIsFull
         ELSIF card(who) >= MAX_ORDERS THEN
             ee := MaxAmmountOfOrdersReached
         ELSE

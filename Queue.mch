@@ -40,7 +40,7 @@ ee <-- get_element(ii) =
         ee := contents(ii)
     END;
 
-bb <-- is_full =
+bb <-- is_queue_full =
     BEGIN
         IF size(contents) = PLACED_SIZE THEN
             bb := TRUE
