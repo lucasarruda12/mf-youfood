@@ -132,21 +132,24 @@ ee <-- create_order(aa, uu) =
     END;
     
 ee <-- add_product_order(pp, qtd) =
-    VAR draft, cur_qtd IN
+    VAR draft, cur_qtd, max_add IN
         draft <-- is_draft;
-        cur_qtd <-- get_curr_qtd(pp);
-        cur_qtd := cur_qtd + qtd;
         IF draft = FALSE THEN
             ee := NoDraftInProgress
-        ELSIF pp = default_prod THEN
-            ee := InvalidProduct
-        ELSIF qtd = 0 THEN
-            ee := InvalidProduct
-        ELSIF cur_qtd > MAXINT THEN
-            ee := QuantityOverflow
         ELSE
-            add_product(pp, qtd);
-            ee := OK
+            cur_qtd <-- get_curr_qtd(pp);
+            max_add := MAXINT - cur_qtd;
+            
+            IF pp = default_prod THEN
+                ee := InvalidProduct
+            ELSIF qtd = 0 THEN
+                ee := InvalidProduct
+            ELSIF qtd > max_add THEN
+                ee := QuantityOverflow
+            ELSE
+                add_product(pp, qtd);
+                ee := OK
+            END
         END
     END;
 
