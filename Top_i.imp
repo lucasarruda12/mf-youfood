@@ -38,18 +38,22 @@ OPERATIONS
         END;
     
     ee <-- kitchen_ready_order(oid) =
-        VAR o_in_kitchen, c_full IN
+    VAR o_in_kitchen, c_full IN
+        c_full <-- is_counter_full;
+        IF c_full = TRUE THEN
+            ee := CounterIsFull
+        ELSIF oid = 0 THEN
+            ee := InvalidOrderNumber
+        ELSE
             o_in_kitchen <-- is_order_in_kitchen(oid);
-            c_full <-- is_counter_full;
-            IF o_in_kitchen = TRUE THEN
+            IF o_in_kitchen = FALSE THEN
                 ee := InvalidOrderNumber
-            ELSIF c_full = TRUE THEN
-                ee := CounterIsFull
             ELSE
-                ee := OK;
-                mark_order_ready(oid)
+                mark_order_ready(oid);
+                ee := OK
             END
-        END;
+        END
+    END;
     
     
     ee, ss <-- get_kitchen_size =
@@ -60,20 +64,16 @@ OPERATIONS
         
     // Não sei se isso é a forma mais bonita de resolver... mas funciona :P
     // Eu quero expor um método pra ui conseguir pegar cada elemento do array, mas a máquina abstrata não sabe que isso aqui é um array... então pra ela qualquer um serve.
-    ee, oid <-- get_kitchen_element(ii) =
-        VAR f_oid IN 
+   ee, oid <-- get_kitchen_element(ii) =
+        VAR idx, f_oid IN
             IF ii = 0 or ii > PREPARING_SIZE THEN
                 oid := 0;
                 ee := OutOfBounds
             ELSE
-                f_oid <-- get_preparing_element(ii);
-                IF f_oid = 0 THEN
-                    oid := 0;
-                    ee := OutOfBounds
-                ELSE
-                    oid := f_oid;
-                    ee := OK
-                END
+                idx := ii - 1;
+                f_oid <-- get_preparing_element(idx);
+                oid := f_oid;
+                ee := OK
             END
         END;
     
@@ -85,20 +85,15 @@ OPERATIONS
         
         
    ee, oid <-- get_counter_element(ii) =
-        VAR f_oid IN
-            
+        VAR idx, f_oid IN
             IF ii = 0 or ii > READY_SIZE THEN
                 oid := 0;
                 ee := OutOfBounds
             ELSE
-                f_oid <-- get_ready_element(ii);
-                IF f_oid = 0 THEN
-                    oid := 0;
-                    ee := OutOfBounds
-                ELSE
-                    oid := f_oid;
-                    ee := OK
-                END
+                idx := ii - 1;
+                f_oid <-- get_ready_element(idx);
+                oid := f_oid;
+                ee := OK
             END
         END
 END

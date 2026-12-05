@@ -166,14 +166,8 @@ aa <-- get_address(oid) =
     END;
     
 bb <-- exists(oid) =
-    VAR max_id IN
-        // O atelier B reclama de operações aritméticas em comparações assim...
-        IF has_draft = TRUE THEN
-            max_id := curr_id + 1
-        ELSE
-            max_id := curr_id
-        END;
-        IF oid >= 1 & oid <= max_id THEN
+    BEGIN
+        IF oid >= 1 & oid <= curr_id THEN
             bb := TRUE
         ELSE
             bb := FALSE
