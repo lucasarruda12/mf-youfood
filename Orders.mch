@@ -6,96 +6,96 @@ MACHINE
     Orders
 
 SEES
-    Context,
-    Queue_ctx
-    
-INCLUDES
-    Queue
+    Context
 
 VARIABLES
     what,
     where,
     who,
-    order_state,
+    has_draft,
     current_ident
 
 INVARIANT
-    what : NAT1 +-> NAT &
+    what : NAT1 +-> (PRODUCT --> NAT) &
     where : NAT1 +-> ADDRESS &
     who : NAT1 +-> USER &
-    order_state : NAT1 +-> ORDER_STATE &
     current_ident : NAT1 &
+    
+    has_draft : BOOL &
 
-    dom(what) = dom(order_state) &
-    dom(where) = dom(order_state) &
-    dom(who) = dom(order_state) &
-    card(order_state) <= MAX_ORDERS &
-    !(oid).(oid : dom(order_state) => oid < current_ident)
+    dom(what) = dom(who) &
+    dom(where) = dom(who) &
+    card(who) <= MAX_ORDERS &    
+    (has_draft = FALSE => dom(who) = 1 .. (current_ident - 1)) &
+    (has_draft = TRUE  => dom(who) = 1 .. current_ident) &
+    
+    // dummys não estão nos pedidos de verdade
+    !(oid).(oid : dom(what) => what(oid)(default_prod) = 0) &
+    !(oid).(oid : dom(where) => where(oid) /= default_addr) &
+!(oid).(oid : dom(who) => who(oid) /= default_user) &
 
-PROMOTES
-    get_size, get_element
+    // Não é possível criar um pedido vazio
+    !(oid).(oid : dom(what) & oid < current_ident =>
+        card({pr | pr : PRODUCT & what(oid)(pr) > 0}) > 0)
+    
 
 INITIALISATION
     what := {} ||
     where := {} ||
     who := {} ||
-    order_state := {} ||
+    has_draft := FALSE ||
     current_ident := 1
 
 OPERATIONS
 
-oid <-- create_order(prod_qty, aa, uu) =
+create(aa, uu) =
   PRE
-    prod_qty : NAT &
     aa : ADDRESS &
     uu : USER &
-    card(order_state) < MAX_ORDERS
+    aa /= default_addr &
+    uu /= default_user &
+    card(who) < MAX_ORDERS &
+    has_draft = FALSE
   THEN
-    oid := current_ident ||
-    what := what \/ {current_ident |-> prod_qty} ||
+    what := what \/ {current_ident |-> (PRODUCT * {0})} ||
     where := where \/ {current_ident |-> aa} ||
     who := who \/ {current_ident |-> uu} ||
-    order_state := order_state \/ {current_ident |-> PREPARING} ||
-    current_ident := current_ident + 1 ||
-    push(current_ident)
+    
+    has_draft := TRUE
   END;
+  
+add_product(pp, qtd) =
+    PRE
+        pp : PRODUCT &
+        pp /= default_prod &
+        qtd : NAT1 &
+        qtd <= MAXINT - what(current_ident)(pp) &
+        has_draft = TRUE 
+    THEN
+        what(current_ident) := what(current_ident) <+ {pp |-> (what(current_ident)(pp) + qtd)}
+    END;
+    
+oid <-- place =
+    PRE
+        has_draft = TRUE &
+        card({pr | pr : PRODUCT & what(current_ident)(pr) > 0}) > 0
+    THEN
+        oid := current_ident ||
+        current_ident := current_ident + 1 ||
+        has_draft := FALSE
+    END;
+    
+discard =
+    PRE
+        has_draft = TRUE
+    THEN
+        what := {current_ident} <<| what ||
+        where := {current_ident} <<| where ||
+        who := {current_ident} <<| who ||
+        has_draft := FALSE
+    END;
 
-mark_order_ready(oid) =
-  PRE
-    oid : NAT1 &
-    oid : dom(order_state) &
-    order_state(oid) = PREPARING
-  THEN
-    order_state(oid) := READY
-  END;
-
-mark_order_moving(oid) =
-  PRE
-    oid : NAT1 &
-    oid : dom(order_state) &
-    order_state(oid) = READY
-  THEN
-    order_state(oid) := MOVING
-  END;
-
-mark_order_delivered(oid) =
-  PRE
-    oid : NAT1 &
-    oid : dom(order_state) &
-    order_state(oid) = MOVING
-  THEN
-    order_state(oid) := DELIVERED
-  END;
-
-st <-- get_order_state(oid) =
-  PRE
-    oid : NAT1 &
-    oid : dom(order_state)
-  THEN
-    st := order_state(oid)
-  END;
-
-uu <-- get_order_user(oid) =
+uu <-- get_user(oid) =
   PRE
     oid : NAT1 &
     oid : dom(who)
@@ -103,44 +103,75 @@ uu <-- get_order_user(oid) =
     uu := who(oid)
   END;
 
-aa <-- get_order_address(oid) =
+aa <-- get_address(oid) =
   PRE
     oid : NAT1 &
     oid : dom(where)
   THEN
     aa := where(oid)
   END;
-
-ex <-- order_exists(oid) =
-  PRE
-    oid : NAT1
-  THEN
-    IF oid : dom(order_state) THEN
-      ex := TRUE
-    ELSE
-      ex := FALSE
-    END
-  END;
   
-pps, aa, uu, ss <-- get_info(oid) =
+bb <-- exists(oid) =
     PRE
-        oid : NAT &
-        oid : dom(order_state)
+        oid : NAT1
+    THEN
+        IF oid /: dom(what) THEN
+            bb := FALSE
+        ELSIF has_draft = TRUE & oid = current_ident THEN
+            bb := FALSE
+        ELSE
+            bb := TRUE
+        END
+    END;
+  
+pps, aa, uu <-- get_info(oid) =
+    PRE
+        oid : NAT1 &
+        oid : dom(what)
     THEN
         aa := where(oid) ||
         uu := who(oid) ||
-        pps := what(oid) ||
-        ss := order_state(oid)
+        pps := card({pr | pr : PRODUCT & what(oid)(pr) > 0})
      END;
-  
-    
-ff <-- is_full =
-    BEGIN
-        IF size(contents) < MAX_ORDERS THEN
-            ff := FALSE
+     
+qtd <-- get_product_qtd(oid, pp) =
+    PRE
+        oid : NAT1 &
+        oid : dom(what) &
+        pp : PRODUCT
+    THEN
+        qtd := what(oid)(pp)
+    END;
+
+bb <-- is_draft_nonempty =
+    PRE
+        has_draft = TRUE
+    THEN
+        IF card({pr | pr : PRODUCT & what(current_ident)(pr) > 0}) > 0 THEN
+            bb := TRUE
         ELSE
-            ff := TRUE
+            bb := FALSE
         END
+    END;
+    
+bb <-- is_draft =
+    BEGIN
+        bb := has_draft
+    END;
+
+bb <-- is_orders_full =
+    IF card(who) = MAX_ORDERS THEN
+        bb := TRUE
+    ELSE
+        bb := FALSE
+    END;
+
+qtd <-- get_curr_qtd(pp) =
+    PRE
+        pp : PRODUCT &
+        has_draft = TRUE
+    THEN
+        qtd := what(current_ident)(pp)
     END
 
 END

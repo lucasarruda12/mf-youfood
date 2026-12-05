@@ -1,65 +1,99 @@
 IMPLEMENTATION
   Top_i
+
 REFINES
   Top
+
 SEES
   Context, 
   Error
   
 IMPORTS
-    Orders
-  
+    Kitchen
+
+PROMOTES
+    create_order,
+    place_order,
+    add_product_order,
+    discard_order,
+    get_order_info,
+    get_order_product_qtd,
+    get_placed_size,
+    get_placed_element
+    
 OPERATIONS
-  ok, ee <-- get_queue_element(ii) =
-    VAR
-        sze
-    IN
-        sze <-- get_size;
-        IF ii >= 1 & ii <= sze THEN
-            ee <-- get_element(ii);
-            ok := OK
-        ELSE
-            ee := 0;
-            ok := OutOfBounds
-        END
-    END;
-  
-ok, ss <-- get_queue_size = 
-  BEGIN
-    ss <-- get_size ;
-    ok := OK
-  END;
-  
-ee, pps, aa, uu, ss <-- get_order_info(ii) =
-    BEGIN
-        VAR valid IN
-            valid <-- order_exists(ii);
-            IF valid = TRUE THEN
-                pps, aa, uu, ss <-- get_info(ii);
-                ee := OK
+    ee <-- kitchen_take_next_order =
+        VAR k_full, q_empty IN
+            q_empty <-- is_queue_empty;
+            k_full <-- is_kitchen_full;
+            
+            IF q_empty = TRUE THEN
+                ee := QueueIsEmpty
+            ELSIF k_full = TRUE THEN
+                ee := KitchenIsFull
             ELSE
-                aa  := default_addr;
-                uu  := default_user;
-                pps := 0;
-                ss  := READY;
+                ee := OK;
+                take_next_order
+            END
+        END;
+    
+    ee <-- kitchen_ready_order(oid) =
+    VAR o_in_kitchen, c_full IN
+        c_full <-- is_counter_full;
+        IF c_full = TRUE THEN
+            ee := CounterIsFull
+        ELSIF oid = 0 THEN
+            ee := InvalidOrderNumber
+        ELSE
+            o_in_kitchen <-- is_order_in_kitchen(oid);
+            IF o_in_kitchen = FALSE THEN
                 ee := InvalidOrderNumber
+            ELSE
+                mark_order_ready(oid);
+                ee := OK
             END
         END
-     END;
-  
-ee, ii <-- make_request(pps, aa, uu) = 
-  BEGIN
-      VAR ff IN
-        ff <-- is_full;
+    END;
+    
+    
+    ee, ss <-- get_kitchen_size =
+        BEGIN
+            ee := OK;
+            ss <-- get_preparing_size
+        END;
         
-        IF ff = FALSE
-        THEN
-            ii <-- create_order(pps, aa, uu);
-            ee := OK
-        ELSE
-            ii := 0;
-            ee := QueueIsFull
+    // Não sei se isso é a forma mais bonita de resolver... mas funciona :P
+    // Eu quero expor um método pra ui conseguir pegar cada elemento do array, mas a máquina abstrata não sabe que isso aqui é um array... então pra ela qualquer um serve.
+   ee, oid <-- get_kitchen_element(ii) =
+        VAR idx, f_oid IN
+            IF ii = 0 or ii > PREPARING_SIZE THEN
+                oid := 0;
+                ee := OutOfBounds
+            ELSE
+                idx := ii - 1;
+                f_oid <-- get_preparing_element(idx);
+                oid := f_oid;
+                ee := OK
+            END
+        END;
+    
+    ee, ss <-- get_counter_size =
+        BEGIN
+            ee := OK;
+            ss <-- get_ready_size
+        END;
+        
+        
+   ee, oid <-- get_counter_element(ii) =
+        VAR idx, f_oid IN
+            IF ii = 0 or ii > READY_SIZE THEN
+                oid := 0;
+                ee := OutOfBounds
+            ELSE
+                idx := ii - 1;
+                f_oid <-- get_ready_element(idx);
+                oid := f_oid;
+                ee := OK
+            END
         END
-      END
-  END
 END

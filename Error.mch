@@ -11,7 +11,18 @@ SETS
         OK,
         OutOfBounds,
         QueueIsFull,
-        InvalidOrderNumber
+    QueueIsEmpty,
+        KitchenIsFull,
+        CounterIsFull,
+        InvalidOrderNumber,
+        InvalidAddress,
+        InvalidUser,
+        InvalidProduct,
+        DraftInProgress,
+        MaxAmmountOfOrdersReached,
+        NoDraftInProgress,
+        EmptyOrder,
+        QuantityOverflow        
         }
 
 END

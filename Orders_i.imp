@@ -2,7 +2,6 @@
  * Author: jorgelino
  * Creation date: 26/11/2026
  */
-
 IMPLEMENTATION
     Orders_i
 
@@ -10,273 +9,231 @@ REFINES
     Orders
 
 SEES
-    Context,
-    Queue_ctx
-    
-IMPORTS
-    Queue
+    Context
 
 CONCRETE_CONSTANTS
-    max_order_idx
+    max_order_idx,
+    max_what_idx
 
 PROPERTIES
     max_order_idx : NAT &
-    max_order_idx = MAX_ORDERS - 1
+    max_order_idx = MAX_ORDERS - 1 &
+    max_what_idx : NAT &
+    max_what_idx = (MAX_ORDERS * NUM_PRODUCTS) - 1
 
 VALUES
-    max_order_idx = MAX_ORDERS - 1
-    
-PROMOTES
-    get_size, get_element
+    max_order_idx = MAX_ORDERS - 1;
+    max_what_idx = (MAX_ORDERS * NUM_PRODUCTS) - 1
 
 CONCRETE_VARIABLES
-    arr_id,
     arr_what,
+    arr_what_qtd,
     arr_where,
     arr_who,
-    arr_state,
-    next_id,
-    active_count
+    curr_id,
+    has_draft
+    
 
 INVARIANT
-    arr_id : 0..max_order_idx --> NAT &
-    arr_what : 0..max_order_idx --> NAT &
+    /*
+    Isso aqui ficou um pouquinho complicado, porque eu não consegui fazer arrays 2D funcionarem de forma direta.
+    
+    Eu tô basicamente reimplementando toda a ideia de arrays 2D usando só os arrays 1D que o atelier b me dá acesso.
+    
+    Nas operações, slot e pidx vão ser basicamente reimplementações de funções de acesso. slot é sempre idx * pidx (linha * coluna) e pidx é definido lá em Context como o identificador de cada PRODUCT. Talvez tivesse sido melhor continuar usando Nats como Product, porque aí não precisava do pidx, mas agora já é tarde demais pra voltar atrás.
+    */
+    arr_what : 0..max_what_idx --> NAT &
+    arr_what_qtd : 0..max_order_idx --> NAT &
     arr_where : 0..max_order_idx --> ADDRESS &
     arr_who : 0..max_order_idx --> USER &
-    arr_state : 0..max_order_idx --> ORDER_STATE &
-    next_id : NAT1 &
-    active_count : 0..MAX_ORDERS
+    curr_id : 0..MAX_ORDERS &
+    has_draft : BOOL &
+    
+    // Invariantes de ligação
+    
+    current_ident = curr_id + 1 &
+    (has_draft = FALSE => dom(who) = 1..curr_id) &
+    (has_draft = TRUE  => dom(who) = 1..(curr_id + 1)) &
+
+    !(oid).(oid : dom(who) => arr_who(oid - 1) = who(oid)) &
+    !(oid).(oid : dom(where) => arr_where(oid - 1) = where(oid)) &
+
+    !(oid, pp).(oid : dom(what) & pp : PRODUCT =>
+        arr_what(((oid - 1) * NUM_PRODUCTS) + prod_to_idx(pp)) = what(oid)(pp)) &
+
+    
+    !(oid).(oid : dom(what) =>
+        arr_what_qtd(oid - 1) = card({pr | pr : PRODUCT & what(oid)(pr) > 0}))
 
 INITIALISATION
     VAR ii IN
         ii := 0;
         WHILE ii < MAX_ORDERS DO
-            arr_id(ii) := 0;
-            arr_what(ii) := 0;
+            arr_what_qtd(ii) := 0;
             arr_where(ii) := default_addr;
             arr_who(ii) := default_user;
-            arr_state(ii) := PLACED;
             ii := ii + 1
         INVARIANT
             ii : 0..MAX_ORDERS &
-            arr_id : 0..max_order_idx --> NAT &
-            arr_what : 0..max_order_idx --> NAT &
+            arr_what : 0..max_what_idx --> NAT &
+            arr_what_qtd : 0..max_order_idx --> NAT &
             arr_where : 0..max_order_idx --> ADDRESS &
-            arr_who : 0..max_order_idx --> USER &
-            arr_state : 0..max_order_idx --> ORDER_STATE
+            arr_who : 0..max_order_idx --> USER
         VARIANT
             MAX_ORDERS - ii
+        END;
+        
+        ii := 0;
+        WHILE ii <= max_what_idx DO
+            arr_what(ii) := 0;
+            ii := ii + 1
+        INVARIANT
+            ii : 0..(max_what_idx + 1) &
+            arr_what : 0..max_what_idx --> NAT
+        VARIANT
+            (max_what_idx + 1) - ii
         END
     END;
-    next_id := 1;
-    active_count := 0
+    curr_id := 0;
+    has_draft := FALSE
 
 OPERATIONS
 
-oid <-- create_order(prod_qty, aa, uu) =
+create(aa, uu) =
+    BEGIN        
+        has_draft := TRUE;
+        arr_where(curr_id) := aa;
+        arr_who(curr_id) := uu
+    END;
+
+add_product(pp, qtd) =
+    VAR idx, pidx, slot, cur_qtd, cur_qnt IN
+        idx := curr_id;
+        pidx <-- get_prod_idx(pp);
+        
+        slot := (idx * NUM_PRODUCTS);
+        slot := slot + pidx;
+        cur_qtd := arr_what(slot);
+        
+        IF cur_qtd = 0 THEN
+            cur_qnt := arr_what_qtd(idx);
+            arr_what_qtd(idx) := cur_qnt + 1
+        END;
+        
+        arr_what(slot) := cur_qtd + qtd
+    END;
+ 
+oid <-- place =
     BEGIN
-        oid := next_id;
-        IF active_count < MAX_ORDERS THEN
-            arr_id(active_count) := next_id;
-            arr_what(active_count) := prod_qty;
-            arr_where(active_count) := aa;
-            arr_who(active_count) := uu;
-            arr_state(active_count) := PREPARING;
-            active_count := active_count + 1;
-            push(next_id);
-            next_id := next_id + 1
-        END
-    END;
-
-mark_order_ready(oid) =
-    VAR ii, found, cur_id IN
-        ii := 0;
-        found := FALSE;
-        WHILE ii < active_count & found = FALSE DO
-            cur_id := arr_id(ii);
-            IF cur_id = oid THEN
-                arr_state(ii) := READY;
-                found := TRUE
-            END;
-            ii := ii + 1
-        INVARIANT
-            ii : 0..active_count &
-            found : BOOL &
-            arr_state : 0..max_order_idx --> ORDER_STATE
-        VARIANT
-            active_count - ii
-        END
-    END;
-
-mark_order_moving(oid) =
-    VAR ii, found, cur_id IN
-        ii := 0;
-        found := FALSE;
-        WHILE ii < active_count & found = FALSE DO
-            cur_id := arr_id(ii);
-            IF cur_id = oid THEN
-                arr_state(ii) := MOVING;
-                found := TRUE
-            END;
-            ii := ii + 1
-        INVARIANT
-            ii : 0..active_count &
-            found : BOOL &
-            arr_state : 0..max_order_idx --> ORDER_STATE
-        VARIANT
-            active_count - ii
-        END
-    END;
-
-mark_order_delivered(oid) =
-    VAR ii, found, cur_id IN
-        ii := 0;
-        found := FALSE;
-        WHILE ii < active_count & found = FALSE DO
-            cur_id := arr_id(ii);
-            IF cur_id = oid THEN
-                arr_state(ii) := DELIVERED;
-                found := TRUE
-            END;
-            ii := ii + 1
-        INVARIANT
-            ii : 0..active_count &
-            found : BOOL &
-            arr_state : 0..max_order_idx --> ORDER_STATE
-        VARIANT
-            active_count - ii
-        END
-    END;
-
-st <-- get_order_state(oid) =
-    VAR ii, res, found, cur_id, cur_st IN
-        ii := 0;
-        res := PLACED;
-        found := FALSE;
-        WHILE ii < active_count & found = FALSE DO
-            cur_id := arr_id(ii);
-            cur_st := arr_state(ii);
-            IF cur_id = oid THEN
-                res := cur_st;
-                found := TRUE
-            END;
-            ii := ii + 1
-        INVARIANT
-            ii : 0..active_count &
-            res : ORDER_STATE &
-            found : BOOL
-        VARIANT
-            active_count - ii
-        END;
-        st := res
-    END;
-
-uu <-- get_order_user(oid) =
-    VAR ii, res, found, cur_id, cur_uu IN
-        ii := 0;
-        res := default_user;
-        found := FALSE;
-        WHILE ii < active_count & found = FALSE DO
-            cur_id := arr_id(ii);
-            cur_uu := arr_who(ii);
-            IF cur_id = oid THEN
-                res := cur_uu;
-                found := TRUE
-            END;
-            ii := ii + 1
-        INVARIANT
-            ii : 0..active_count &
-            res : USER &
-            found : BOOL
-        VARIANT
-            active_count - ii
-        END;
-        uu := res
-    END;
-
-aa <-- get_order_address(oid) =
-    VAR ii, res, found, cur_id, cur_aa IN
-        ii := 0;
-        res := default_addr;
-        found := FALSE;
-        WHILE ii < active_count & found = FALSE DO
-            cur_id := arr_id(ii);
-            cur_aa := arr_where(ii);
-            IF cur_id = oid THEN
-                res := cur_aa;
-                found := TRUE
-            END;
-            ii := ii + 1
-        INVARIANT
-            ii : 0..active_count &
-            res : ADDRESS &
-            found : BOOL
-        VARIANT
-            active_count - ii
-        END;
-        aa := res
-    END;
-
-ex <-- order_exists(oid) =
-    VAR ii, found, cur_id IN
-        ii := 0;
-        found := FALSE;
-        WHILE ii < active_count & found = FALSE DO
-            cur_id := arr_id(ii);
-            IF cur_id = oid THEN
-                found := TRUE
-            END;
-            ii := ii + 1
-        INVARIANT
-            ii : 0..active_count &
-            found : BOOL
-        VARIANT
-            active_count - ii
-        END;
-        ex := found
+        oid := curr_id + 1;
+        curr_id := curr_id + 1;
+        has_draft := FALSE
     END;
     
-pps, aa, uu, ss <-- get_info(oid) =
-VAR
-    ii, found, cur_id
-IN
-    ii := 0;
-    found := FALSE;
-    pps := 0;
-    uu := default_user;
-    aa := default_addr;
-    ss := PLACED;
-    WHILE ii < active_count & found = FALSE DO
-        cur_id := arr_id(ii);
-        IF cur_id = oid THEN
-            pps := arr_what(ii);
-            uu := arr_who(ii);
-            aa := arr_where(ii);
-            ss := arr_state(ii);
-            found := TRUE
+discard =
+    VAR jj, slot IN
+        jj := 0;
+        WHILE jj < NUM_PRODUCTS DO
+            slot := curr_id * NUM_PRODUCTS;
+            slot := slot + jj;
+            arr_what(slot) := 0;
+            jj := jj + 1
+        INVARIANT
+            jj : 0..NUM_PRODUCTS &
+            arr_what : 0..max_what_idx --> NAT &
+            // Exatamente aquele invariante de "já resolvemos tudo até aqui" :D
+            !(kk).(kk : 0..(jj - 1) => arr_what((curr_id * NUM_PRODUCTS) + kk) = 0)
+        VARIANT
+            NUM_PRODUCTS - jj
         END;
-        ii := ii + 1
-    INVARIANT
-        ii : 0..active_count &
-        found : BOOL &
-        pps : NAT &
-        uu : USER &
-        aa : ADDRESS &
-        ss : ORDER_STATE
-    VARIANT
-        active_count - ii
-    END
-END;
+        
+        arr_what_qtd(curr_id) := 0;
+        arr_where(curr_id) := default_addr;
+        arr_who(curr_id) := default_user;
+        has_draft := FALSE
+    END;
 
-ff <-- is_full =
+uu <-- get_user(oid) =
+    VAR idx IN
+        idx := oid - 1;
+        uu := arr_who(idx)
+    END;
+
+aa <-- get_address(oid) =
+    VAR idx IN
+        idx := oid - 1;
+        aa := arr_where(idx)
+    END;
+    
+bb <-- exists(oid) =
     BEGIN
-        VAR sze IN
-            sze <-- get_size;
-            IF sze < MAX_ORDERS THEN
-                ff := FALSE
-            ELSE
-                ff := TRUE
-            END
+        IF oid >= 1 & oid <= curr_id THEN
+            bb := TRUE
+        ELSE
+            bb := FALSE
         END
+    END;
+    
+pps, aa, uu <-- get_info(oid) =
+    VAR idx IN
+        idx := oid - 1;
+        aa := arr_where(idx);
+        uu := arr_who(idx);
+        pps := arr_what_qtd(idx)
+    END;
+    
+qtd <-- get_product_qtd(oid, pp) =
+    VAR idx, pidx, slot IN
+        idx := oid - 1;
+        pidx <-- get_prod_idx(pp);
+        
+        slot := (idx * NUM_PRODUCTS);
+        slot := slot + pidx;
+        
+        qtd := arr_what(slot)
+    END;
+
+bb <-- is_draft_nonempty =
+    VAR cnt IN
+        IF has_draft = TRUE THEN
+            cnt := arr_what_qtd(curr_id);
+            IF cnt > 0 THEN
+                bb := TRUE
+            ELSE
+                bb := FALSE
+            END
+        ELSE
+            bb := FALSE
+        END
+    END;
+    
+bb <-- is_draft =
+    BEGIN
+        bb := has_draft
+    END;
+    
+bb <-- is_orders_full =
+    VAR cnt IN
+        IF has_draft = TRUE THEN
+            cnt := curr_id + 1
+        ELSE
+            cnt := curr_id
+        END;
+        IF cnt >= MAX_ORDERS THEN
+            bb := TRUE
+        ELSE
+            bb := FALSE
+        END
+    END;
+    
+qtd <-- get_curr_qtd(pp) =
+    VAR idx, pidx, slot IN
+        idx := curr_id;
+        pidx <-- get_prod_idx(pp);
+        
+        slot := (idx * NUM_PRODUCTS);
+        slot := slot + pidx;
+        
+        qtd := arr_what(slot)
     END
 END

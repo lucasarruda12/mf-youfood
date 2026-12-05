@@ -1,0 +1,368 @@
+/* Kitchen_i
+ * Author: 
+ * Creation date: 12/4/26
+ */
+
+IMPLEMENTATION Kitchen_i
+REFINES Kitchen
+
+SEES
+    Context,
+    Error
+
+IMPORTS
+    Orders,
+    Queue
+    
+PROMOTES
+    is_queue_full,
+    is_queue_empty
+    
+CONCRETE_VARIABLES
+    arr_preparing,
+    prep_count,
+    arr_ready,
+    ready_count
+
+
+CONCRETE_CONSTANTS
+    max_preparing_size,
+    max_ready_size
+
+PROPERTIES
+    max_preparing_size : NAT &
+    max_preparing_size = PREPARING_SIZE - 1 &
+    
+    max_ready_size : NAT &
+    max_ready_size = READY_SIZE - 1
+
+VALUES
+    max_preparing_size = PREPARING_SIZE - 1;
+    max_ready_size = READY_SIZE - 1
+
+INVARIANT
+    placed = contents &
+    
+    arr_preparing : 0..max_preparing_size --> NAT &
+    prep_count : 0..PREPARING_SIZE &
+    preparing = ran(arr_preparing) - {0} &
+    card(preparing) = prep_count &
+
+    arr_ready : 0..max_ready_size --> NAT &
+    ready_count : 0..READY_SIZE &
+    ready = ran(arr_ready) - {0} &
+    card(ready) = ready_count
+    
+INITIALISATION
+    VAR ii IN
+        ii := 0;
+        WHILE ii < PREPARING_SIZE DO
+            arr_preparing(ii) := 0;
+            ii := ii + 1
+        INVARIANT
+            ii : 0..PREPARING_SIZE &
+            !jj.(jj : 0..(ii - 1) => arr_preparing(jj) = 0)
+        VARIANT
+            PREPARING_SIZE - ii
+        END;
+        prep_count := 0;
+
+        ii := 0;
+        WHILE ii < READY_SIZE DO
+            arr_ready(ii) := 0;
+            ii := ii + 1
+        INVARIANT
+            ii : 0..READY_SIZE &
+            !jj.(jj : 0..(ii - 1) => arr_ready(jj) = 0)
+        VARIANT
+            READY_SIZE - ii
+        END;
+        ready_count := 0
+    END
+    
+
+OPERATIONS
+    
+ee, oid <-- place_order =
+    VAR draft, non_empty, q_full IN
+        draft <-- is_draft;
+        q_full <-- is_queue_full;
+        IF draft = FALSE THEN
+            oid := 0;
+            ee := NoDraftInProgress
+        ELSE
+            non_empty <-- is_draft_nonempty;
+            q_full <-- is_queue_full;
+            
+            IF non_empty = FALSE THEN
+                oid := 0;
+                ee := EmptyOrder
+            ELSIF q_full = TRUE THEN
+                oid := 0;
+                ee := QueueIsFull
+            ELSE
+                oid <-- place;
+                push(oid);
+                ee := OK
+            END
+        END
+    END;
+
+
+ee <-- create_order(aa, uu) =
+    VAR draft, q_full, o_full IN
+        draft <-- is_draft;
+        q_full <-- is_queue_full;
+        o_full <-- is_orders_full;
+        
+        IF aa = default_addr THEN
+            ee := InvalidAddress
+        ELSIF uu = default_user THEN
+            ee := InvalidUser
+        ELSIF draft = TRUE THEN
+            ee := DraftInProgress
+        ELSIF q_full = TRUE THEN
+            ee := QueueIsFull
+        ELSIF o_full = TRUE THEN
+            ee := MaxAmmountOfOrdersReached
+        ELSE
+            create(aa, uu);
+            ee := OK
+        END
+    END;
+    
+ee <-- add_product_order(pp, qtd) =
+    VAR draft, cur_qtd, max_add IN
+        draft <-- is_draft;
+        IF draft = FALSE THEN
+            ee := NoDraftInProgress
+        ELSE
+            cur_qtd <-- get_curr_qtd(pp);
+            max_add := MAXINT - cur_qtd;
+            
+            IF pp = default_prod THEN
+                ee := InvalidProduct
+            ELSIF qtd = 0 THEN
+                ee := InvalidProduct
+            ELSIF qtd > max_add THEN
+                ee := QuantityOverflow
+            ELSE
+                add_product(pp, qtd);
+                ee := OK
+            END
+        END
+    END;
+
+ee <-- discard_order =
+    VAR draft IN
+        draft <-- is_draft;
+        IF draft = TRUE THEN
+            discard;
+            ee := OK
+        ELSE
+            ee := NoDraftInProgress
+        END
+    END;
+    
+ee, pps, aa, uu <-- get_order_info(ii) =
+    VAR ex IN
+        ex <-- exists(ii);
+        IF ex = TRUE THEN
+            pps, aa, uu <-- get_info(ii);
+            ee := OK
+        ELSE
+            aa  := default_addr;
+            uu  := default_user;
+            pps := 0;
+            ee := InvalidOrderNumber
+        END
+    END;
+    
+ee, qtd <-- get_order_product_qtd(oid, pp) =
+    VAR ex IN
+        ex <-- exists(oid);
+        IF ex = TRUE THEN
+            qtd <-- get_product_qtd(oid, pp);
+            ee := OK
+        ELSE
+            qtd := 0;
+            ee := InvalidOrderNumber
+        END
+    END;
+    
+ok, ss <-- get_placed_size =
+    BEGIN
+        ss <-- get_size;
+        ok := OK
+    END;
+    
+ok, ee <-- get_placed_element(ii) =
+    VAR sze IN
+        sze <-- get_size;
+        IF ii >= 1 & ii <= sze THEN
+            ee <-- get_element(ii);
+            ok := OK
+        ELSE
+            ee := 0;
+            ok := OutOfBounds
+        END
+    END;
+    
+// Essas duas coisas ficaram extremamente complicaaaaaadas. Odeio fazer loop!!!!
+take_next_order =
+    VAR ii, slot, val, oid IN
+        oid <-- pop;
+        ii := 0;
+        slot := 0;
+        WHILE ii < PREPARING_SIZE DO
+            val := arr_preparing(ii);
+            IF val = 0 THEN
+                slot := ii
+            END;
+            ii := ii + 1
+        INVARIANT
+            ii : 0..PREPARING_SIZE &
+            slot : 0..(PREPARING_SIZE - 1) &
+            (#jj.(jj : 0..(ii - 1) & arr_preparing(jj) = 0) => arr_preparing(slot) = 0)
+        VARIANT
+            PREPARING_SIZE - ii
+        END;
+        
+        arr_preparing(slot) := oid;
+        prep_count := prep_count + 1
+    END;
+
+
+mark_order_ready(oid) =
+    VAR ii, p_slot, r_slot, val IN
+        ii := 0;
+        p_slot := 0;
+        WHILE ii < PREPARING_SIZE DO
+            val := arr_preparing(ii);
+            IF val = oid THEN
+                p_slot := ii
+            END;
+            ii := ii + 1
+        INVARIANT
+            ii : 0..PREPARING_SIZE &
+            p_slot : 0..(PREPARING_SIZE - 1) &
+            (#jj.(jj : 0..(ii - 1) & arr_preparing(jj) = oid) => arr_preparing(p_slot) = oid)
+        VARIANT
+            PREPARING_SIZE - ii
+        END;
+        
+        arr_preparing(p_slot) := 0;
+        prep_count := prep_count - 1;
+
+        ii := 0;
+        r_slot := 0;
+        WHILE ii < READY_SIZE DO
+            val := arr_ready(ii);
+            IF val = 0 THEN
+                r_slot := ii
+            END;
+            ii := ii + 1
+        INVARIANT
+            ii : 0..READY_SIZE &
+            r_slot : 0..(READY_SIZE - 1) &
+            (#jj.(jj : 0..(ii - 1) & arr_ready(jj) = 0) => arr_ready(r_slot) = 0)
+        VARIANT
+            READY_SIZE - ii
+        END;
+        arr_ready(r_slot) := oid;
+        ready_count := ready_count + 1
+    END;
+
+bb <-- is_kitchen_empty =
+    IF prep_count = 0 THEN
+        bb := TRUE
+    ELSE
+        bb := FALSE
+    END;
+
+bb <-- is_kitchen_full =
+    IF prep_count = PREPARING_SIZE THEN
+        bb := TRUE
+    ELSE
+        bb := FALSE
+    END;
+
+bb <-- is_order_in_kitchen(oid) =
+        BEGIN
+        bb := FALSE;
+    
+        VAR ii, val IN
+            ii := 0;
+            WHILE ii < PREPARING_SIZE DO
+                val := arr_preparing(ii);
+                IF val = oid THEN
+                    bb := TRUE
+                END;
+                ii := ii + 1
+            INVARIANT
+                ii : 0..PREPARING_SIZE &
+                bb : BOOL &
+                (bb = TRUE <=> #jj.(jj : 0..(ii - 1) & arr_preparing(jj) = oid))
+            VARIANT
+                PREPARING_SIZE - ii
+            END
+        END  
+    END;
+    
+bb <-- is_counter_empty =
+    IF ready_count = 0 THEN
+        bb := TRUE
+    ELSE
+        bb := FALSE
+    END;
+
+bb <-- is_counter_full =
+    IF ready_count = READY_SIZE THEN
+        bb := TRUE
+    ELSE
+        bb := FALSE
+    END;
+
+bb <-- is_order_in_counter(oid) =
+    BEGIN
+        bb := FALSE;
+    
+        VAR ii, val IN
+            ii := 0;
+            WHILE ii < READY_SIZE DO
+                val := arr_ready(ii);
+                IF val = oid THEN
+                    bb := TRUE
+                END;
+                ii := ii + 1
+            INVARIANT
+                ii : 0..READY_SIZE &
+                bb : BOOL &
+                (bb = TRUE <=> #jj.(jj : 0..(ii - 1) & arr_ready(jj) = oid))
+            VARIANT
+                READY_SIZE - ii
+            END
+        END  
+    END;
+    
+    
+   ss <-- get_preparing_size =
+    BEGIN
+        ss := prep_count
+    END;
+
+pp <-- get_preparing_element(ii) =
+    BEGIN
+        pp := arr_preparing(ii)
+    END;
+
+ss <-- get_ready_size =
+    BEGIN
+        ss := ready_count
+    END;
+
+pp <-- get_ready_element(ii) =
+    BEGIN        
+        pp := arr_ready(ii)
+    END
+END
