@@ -5,6 +5,16 @@
 
 IMPLEMENTATION Error_i
 REFINES Error
+    
+SEES Context
 
+OPERATIONS
+    cc <-- test(pp) =
+        IF pp = 0 THEN
+            cc := 1
+        ELSE
+            cc := 0
+        END
+            
 
- END
+END

@@ -8,11 +8,15 @@ MACHINE
 SEES
     Context
 
-VARIABLES         contents
+VARIABLES         
+    contents
 
-INVARIANT         contents : seq(NAT) & size(contents) <= PLACED_SIZE
+INVARIANT         
+    contents : seq(NAT) & 
+    size(contents) <= PLACED_SIZE
 
-INITIALISATION    contents := <>
+INITIALISATION    
+    contents := <>
 
 OPERATIONS
 

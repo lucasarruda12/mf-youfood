@@ -18,13 +18,13 @@ VARIABLES
     ready
     
 INVARIANT
-    placed : seq(NAT) &
+    placed : seq(ORDER) &
     size(placed) <= PLACED_SIZE &
     
-    preparing <: NAT1 &
+    preparing <: ORDER &
     card(preparing) <= PREPARING_SIZE &
 
-    ready <: NAT1 &
+    ready <: ORDER &
     card(ready) <= READY_SIZE &
     
     // O que está sendo criado agora não tem estado
@@ -59,7 +59,7 @@ ee, oid <-- place_order =
         ELSIF size(placed) >= PLACED_SIZE THEN
             oid := 0 ||
             ee := QueueIsFull
-        ELSIF card(who) >= MAX_ORDERS THEN
+        ELSIF card(who) >= NUM_ORDERS THEN
             oid := 0 ||
             ee := MaxAmmountOfOrdersReached
         ELSE
@@ -176,7 +176,7 @@ take_next_order =
 
 mark_order_ready(oid) =
     PRE
-        oid : NAT1 &
+        oid : ORDER &
         oid : preparing &
         card(ready) < READY_SIZE
     THEN
@@ -214,7 +214,7 @@ bb <-- is_kitchen_full =
 
 bb <-- is_order_in_kitchen(oid) =
     PRE
-        oid : NAT1
+        oid : ORDER
     THEN
         IF oid : preparing THEN
             bb := TRUE
@@ -239,7 +239,7 @@ bb <-- is_counter_full =
 
 bb <-- is_order_in_counter(oid) =
     PRE
-        oid : NAT1
+        oid : ORDER
     THEN
         IF oid : ready THEN
             bb := TRUE

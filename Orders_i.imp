@@ -12,18 +12,14 @@ SEES
     Context
 
 CONCRETE_CONSTANTS
-    max_order_idx,
-    max_what_idx
+    max_order_idx
 
 PROPERTIES
     max_order_idx : NAT &
-    max_order_idx = MAX_ORDERS - 1 &
-    max_what_idx : NAT &
-    max_what_idx = (MAX_ORDERS * NUM_PRODUCTS) - 1
+    max_order_idx = NUM_ORDERS - 1
 
 VALUES
-    max_order_idx = MAX_ORDERS - 1;
-    max_what_idx = (MAX_ORDERS * NUM_PRODUCTS) - 1
+    max_order_idx = NUM_ORDERS - 1
 
 CONCRETE_VARIABLES
     arr_what,
@@ -32,25 +28,16 @@ CONCRETE_VARIABLES
     arr_who,
     curr_id,
     has_draft
-    
 
 INVARIANT
-    /*
-    Isso aqui ficou um pouquinho complicado, porque eu não consegui fazer arrays 2D funcionarem de forma direta.
-    
-    Eu tô basicamente reimplementando toda a ideia de arrays 2D usando só os arrays 1D que o atelier b me dá acesso.
-    
-    Nas operações, slot e pidx vão ser basicamente reimplementações de funções de acesso. slot é sempre idx * pidx (linha * coluna) e pidx é definido lá em Context como o identificador de cada PRODUCT. Talvez tivesse sido melhor continuar usando Nats como Product, porque aí não precisava do pidx, mas agora já é tarde demais pra voltar atrás.
-    */
-    arr_what : 0..max_what_idx --> NAT &
+    arr_what : (0..max_order_idx) * PRODUCT --> NAT &
     arr_what_sum : 0..max_order_idx --> NAT &
     arr_where : 0..max_order_idx --> ADDRESS &
     arr_who : 0..max_order_idx --> USER &
-    curr_id : 0..MAX_ORDERS &
+    curr_id : 0..NUM_ORDERS &
     has_draft : BOOL &
     
-    // Invariantes de ligação
-    
+    /* Invariantes de ligacao */
     current_ident = curr_id + 1 &
     (has_draft = FALSE => dom(who) = 1..curr_id) &
     (has_draft = TRUE  => dom(who) = 1..(curr_id + 1)) &
@@ -59,41 +46,16 @@ INVARIANT
     !(oid).(oid : dom(where) => arr_where(oid - 1) = where(oid)) &
 
     !(oid, pp).(oid : dom(what) & pp : PRODUCT =>
-        arr_what(((oid - 1) * NUM_PRODUCTS) + prod_to_idx(pp)) = what(oid)(pp)) &
+        arr_what(oid - 1, pp) = what(oid)(pp)) &
 
-    
     !(oid).(oid : dom(what) =>
         arr_what_sum(oid - 1) = SIGMA(pr).(pr : PRODUCT | what(oid)(pr)))
 
 INITIALISATION
-    VAR ii IN
-        ii := 0;
-        WHILE ii < MAX_ORDERS DO
-            arr_what_sum(ii) := 0;
-            arr_where(ii) := default_addr;
-            arr_who(ii) := default_user;
-            ii := ii + 1
-        INVARIANT
-            ii : 0..MAX_ORDERS &
-            arr_what : 0..max_what_idx --> NAT &
-            arr_what_sum : 0..max_order_idx --> NAT &
-            arr_where : 0..max_order_idx --> ADDRESS &
-            arr_who : 0..max_order_idx --> USER
-        VARIANT
-            MAX_ORDERS - ii
-        END;
-        
-        ii := 0;
-        WHILE ii <= max_what_idx DO
-            arr_what(ii) := 0;
-            ii := ii + 1
-        INVARIANT
-            ii : 0..(max_what_idx + 1) &
-            arr_what : 0..max_what_idx --> NAT
-        VARIANT
-            (max_what_idx + 1) - ii
-        END
-    END;
+    arr_what := ((0..max_order_idx) * PRODUCT) * {0};
+    arr_what_sum := (0..max_order_idx) * {0};
+    arr_where := (0..max_order_idx) * {default_addr};
+    arr_who := (0..max_order_idx) * {default_user};
     curr_id := 0;
     has_draft := FALSE
 
@@ -107,17 +69,13 @@ create(aa, uu) =
     END;
 
 add_product(pp, qtd) =
-    VAR idx, pidx, slot, cur_qtd, cur_sum IN
+    VAR idx, cur_qtd, cur_sum IN
         idx := curr_id;
-        pidx <-- get_prod_idx(pp);
-        
-        slot := (idx * NUM_PRODUCTS);
-        slot := slot + pidx;
-        cur_qtd := arr_what(slot);
-        
+        cur_qtd := arr_what(idx, pp);
         cur_sum := arr_what_sum(idx);
+        
         arr_what_sum(idx) := cur_sum + qtd;
-        arr_what(slot) := cur_qtd + qtd
+        arr_what(idx, pp) := cur_qtd + qtd
     END;
  
 oid <-- place =
@@ -128,21 +86,18 @@ oid <-- place =
     END;
     
 discard =
-    VAR jj, slot IN
-        jj := 0;
-        WHILE jj < NUM_PRODUCTS DO
-            slot := curr_id * NUM_PRODUCTS;
-            slot := slot + jj;
-            arr_what(slot) := 0;
-            jj := jj + 1
+    VAR pp IN        
+        pp := 0;
+        WHILE pp < NUM_PRODUCTS DO
+            arr_what(curr_id, pp) := 0;
+            pp := pp + 1
         INVARIANT
-            jj : 0..NUM_PRODUCTS &
-            arr_what : 0..max_what_idx --> NAT &
-            // Exatamente aquele invariante de "já resolvemos tudo até aqui" :D
-            !(kk).(kk : 0..(jj - 1) => arr_what((curr_id * NUM_PRODUCTS) + kk) = 0)
+            pp : 0..NUM_PRODUCTS &
+            arr_what : (ORDER * PRODUCT) --> NAT &
+            arr_what = arr_what <+ (({curr_id} * (0..(pp - 1))) * {0})
         VARIANT
-            NUM_PRODUCTS - jj
-        END;
+            NUM_PRODUCTS - pp
+        END;        
         
         arr_what_sum(curr_id) := 0;
         arr_where(curr_id) := default_addr;
@@ -180,14 +135,9 @@ pps, aa, uu <-- get_info(oid) =
     END;
     
 qtd <-- get_product_qtd(oid, pp) =
-    VAR idx, pidx, slot IN
+    VAR idx IN
         idx := oid - 1;
-        pidx <-- get_prod_idx(pp);
-        
-        slot := (idx * NUM_PRODUCTS);
-        slot := slot + pidx;
-        
-        qtd := arr_what(slot)
+        qtd := arr_what(idx, pp)
     END;
 
 bb <-- is_draft_nonempty =
@@ -216,7 +166,7 @@ bb <-- is_orders_full =
         ELSE
             cnt := curr_id
         END;
-        IF cnt >= MAX_ORDERS THEN
+        IF cnt >= NUM_ORDERS THEN
             bb := TRUE
         ELSE
             bb := FALSE
@@ -224,14 +174,8 @@ bb <-- is_orders_full =
     END;
     
 qtd <-- get_curr_qtd(pp) =
-    VAR idx, pidx, slot IN
-        idx := curr_id;
-        pidx <-- get_prod_idx(pp);
-        
-        slot := (idx * NUM_PRODUCTS);
-        slot := slot + pidx;
-        
-        qtd := arr_what(slot)
+    BEGIN
+        qtd := arr_what(curr_id, pp)
     END;
     
 ss <-- get_curr_draft_sum =

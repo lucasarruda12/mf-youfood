@@ -5,6 +5,9 @@
 MACHINE
     Error
 
+SEES
+    Context
+
 SETS
     ERROR = {
         NotImplemented,
@@ -23,6 +26,11 @@ SETS
         NoDraftInProgress,
         EmptyOrder,
         QuantityOverflow        
-        }
-
+    }
+    
+OPERATIONS
+    cc <-- test(pp) =
+        PRE pp : PRODUCT THEN
+           cc :: PRODUCT
+        END
 END

@@ -16,16 +16,16 @@ VARIABLES
     current_ident
 
 INVARIANT
-    what : NAT1 +-> (PRODUCT --> NAT) &
-    where : NAT1 +-> ADDRESS &
-    who : NAT1 +-> USER &
-    current_ident : NAT1 &
-    
+    what : ORDER +-> (PRODUCT --> NAT) &
+    where : ORDER +-> ADDRESS &
+    who : ORDER +-> USER &
+    current_ident : ORDER &
     has_draft : BOOL &
 
+    // Todo pedido que está em uma das listas tem que estar em todas
     dom(what) = dom(who) &
     dom(where) = dom(who) &
-    card(who) <= MAX_ORDERS &    
+    
     (has_draft = FALSE => dom(who) = 1 .. (current_ident - 1)) &
     (has_draft = TRUE  => dom(who) = 1 .. current_ident) &
     
@@ -58,7 +58,7 @@ create(aa, uu) =
     uu : USER &
     aa /= default_addr &
     uu /= default_user &
-    card(who) < MAX_ORDERS &
+    card(who) < NUM_ORDERS &
     has_draft = FALSE
   THEN
     what := what \/ {current_ident |-> (PRODUCT * {0})} ||
@@ -101,7 +101,7 @@ discard =
 
 uu <-- get_user(oid) =
   PRE
-    oid : NAT1 &
+    oid : ORDER &
     oid : dom(who)
   THEN
     uu := who(oid)
@@ -109,7 +109,7 @@ uu <-- get_user(oid) =
 
 aa <-- get_address(oid) =
   PRE
-    oid : NAT1 &
+    oid : ORDER &
     oid : dom(where)
   THEN
     aa := where(oid)
@@ -117,7 +117,7 @@ aa <-- get_address(oid) =
   
 bb <-- exists(oid) =
     PRE
-        oid : NAT1
+        oid : ORDER
     THEN
         IF oid /: dom(what) THEN
             bb := FALSE
@@ -130,7 +130,7 @@ bb <-- exists(oid) =
   
 pps, aa, uu <-- get_info(oid) =
     PRE
-        oid : NAT1 &
+        oid : ORDER &
         oid : dom(what)
     THEN
         aa := where(oid) ||
@@ -140,7 +140,7 @@ pps, aa, uu <-- get_info(oid) =
      
 qtd <-- get_product_qtd(oid, pp) =
     PRE
-        oid : NAT1 &
+        oid : ORDER &
         oid : dom(what) &
         pp : PRODUCT
     THEN
@@ -164,7 +164,7 @@ bb <-- is_draft =
     END;
 
 bb <-- is_orders_full =
-    IF card(who) = MAX_ORDERS THEN
+    IF card(who) = NUM_ORDERS THEN
         bb := TRUE
     ELSE
         bb := FALSE
