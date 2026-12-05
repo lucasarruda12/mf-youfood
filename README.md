@@ -2,12 +2,32 @@
 
 ```mermaid
 flowchart TD
+    U[UI] --> Tm
+    U --> Em
+    U --> Cm
+    subgraph Abstract
+    Tm[Top] --> Cm[Context]
+    Tm --> Em[Error]
+    Om[Orders] --> Cm
+    Km[Kitchen] --> Cm
+    Km --> Em
+    Km --> Om
+    Tm --> Km
+    end
+
+    U[UI] --> T
+    U --> C
+    subgraph Implementation
     T[Top] --> C[Context]
-    T[Top] --> Y[YouFood]
     T --> E[Error]
-    Y --> Q
-    Y --> O
-    Q[Queue] --> Qc[Queue_ctx]
     O[Orders] --> C
-    O --> Qc
+    subgraph Kitchen
+        K[Kitchen] --> Q[Queue]
+    end
+    Q --> C
+    K --> O
+    K --> E
+    K --> C
+    T --> K
+    end
 ```
