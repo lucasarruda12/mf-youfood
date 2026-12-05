@@ -4,31 +4,62 @@
  */
 MACHINE
     Drivers
-    
+
 SEES
     Context
 
 VARIABLES
-    state,
-    route
-    
+    driver_state
+
 INVARIANT
-    state : DRIVER --> DRIVER_STATE &
-    route : DRIVER --> seq((ORDER * ADDRESS))
-    
+    driver_state : (DRIVER - {default_driv}) --> DRIVER_STATE
+
 INITIALISATION
-    state := {} ||
-    route := {} 
+    driver_state := (DRIVER - {default_driv}) * {AVAILABLE}
 
 OPERATIONS
-    assign(oid, aa, dd) =
+
+    set_busy(dd) =
         PRE
-            oid : ORDER &
-            aa : ADDRESS &
-            dd  : DRIVER
+            dd : DRIVER &
+            dd /= default_driv &
+            driver_state(dd) = AVAILABLE
         THEN
-            route(dd) := route(dd) <- (oid, aa)
+            driver_state(dd) := BUSY
+        END;
+
+    set_available(dd) =
+        PRE
+            dd : DRIVER &
+            dd /= default_driv &
+            driver_state(dd) = BUSY
+        THEN
+            driver_state(dd) := AVAILABLE
+        END;
+
+    st <-- get_state(dd) =
+        PRE
+            dd : DRIVER &
+            dd /= default_driv
+        THEN
+            st := driver_state(dd)
+        END;
+
+    bb <-- is_available(dd) =
+        PRE
+            dd : DRIVER &
+            dd /= default_driv
+        THEN
+            IF driver_state(dd) = AVAILABLE THEN
+                bb := TRUE
+            ELSE
+                bb := FALSE
+            END
+        END;
+
+    cc <-- available_count =
+        BEGIN
+            cc := card(driver_state |> {AVAILABLE})
         END
-    
 
 END

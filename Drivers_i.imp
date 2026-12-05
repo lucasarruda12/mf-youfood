@@ -3,12 +3,61 @@
  * Creation date: 12/5/26
  */
 
-IMPLEMENTATION Drivers_i
-REFINES Drivers
+IMPLEMENTATION
+    Drivers_i
+
+REFINES
+    Drivers
 
 SEES
-    Orders
+    Context
 
+CONCRETE_VARIABLES
+    arr_state,
+    avail_count
 
+INVARIANT
+    arr_state : DRIVER --> DRIVER_STATE &
+    avail_count : 0..NUM_DRIVERS &
+    !(dd).(dd : 1..NUM_DRIVERS => arr_state(dd) = driver_state(dd)) &
+    avail_count = card(driver_state |> {AVAILABLE})
+
+INITIALISATION
+    arr_state := DRIVER * {AVAILABLE};
+    avail_count := NUM_DRIVERS
+
+OPERATIONS
+
+    set_busy(dd) =
+        BEGIN
+            arr_state(dd) := BUSY;
+            avail_count := avail_count - 1
+        END;
+
+    set_available(dd) =
+        BEGIN
+            arr_state(dd) := AVAILABLE;
+            avail_count := avail_count + 1
+        END;
+
+    st <-- get_state(dd) =
+        BEGIN
+            st := arr_state(dd)
+        END;
+
+    bb <-- is_available(dd) =
+        VAR st IN
+            st := arr_state(dd);
+            IF st = AVAILABLE THEN
+                bb := TRUE
+            ELSE
+                bb := FALSE
+            END
+        END;
+
+    cc <-- available_count =
+        BEGIN
+            cc := avail_count
+        END
 
 END
