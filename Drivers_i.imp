@@ -12,52 +12,98 @@ REFINES
 SEES
     Context
 
+CONCRETE_CONSTANTS
+    max_route_idx
+
+PROPERTIES
+    max_route_idx : NAT &
+    max_route_idx = ROUTE_SIZE - 1
+
+VALUES
+    max_route_idx = ROUTE_SIZE - 1
+
 CONCRETE_VARIABLES
     arr_state,
-    avail_count
+    avail_count,
+    arr_route,
+    arr_head,
+    arr_len,
+    arr_load,
+    arr_last_addr
 
 INVARIANT
-    arr_state : DRIVER --> DRIVER_STATE &
-    avail_count : 0..NUM_DRIVERS &
-    !(dd).(dd : 1..NUM_DRIVERS => arr_state(dd) = driver_state(dd)) &
-    avail_count = card(driver_state |> {AVAILABLE})
+    // Eu pensei em fazer outra FIFO aqui (:tired-face:), mas acho que não precisa. Lá pros pedidos tinha uma coisa de entrar e sair pedidos em ordens aleatórias. Aqui, todos os pedidos entram de uma vez e depois saem todos de uma vez. Não sei se é justficativa o suficiente pra minha preguiça skdjfskdjsdf
+    arr_state     : (0..NUM_DRIVERS) --> DRIVER_STATE &
+    avail_count   : 0..(NUM_DRIVERS + 1) &
+    arr_route     : (0..NUM_DRIVERS) * (0..max_route_idx) --> ORDER &
+    arr_head      : (0..NUM_DRIVERS) --> 0..max_route_idx &
+    arr_len       : (0..NUM_DRIVERS) --> 0..ROUTE_SIZE &
+    arr_load      : (0..NUM_DRIVERS) --> 0..MAX_STORAGE &
+    arr_last_addr : (0..NUM_DRIVERS) --> ADDRESS &
+
+    avail_count = card(driver_state |> {AVAILABLE}) &
+    // Olha a magia!!
+    !(dd).(dd : 0..NUM_DRIVERS =>
+        arr_state(dd)     = driver_state(dd) &
+        arr_len(dd)       = size(route(dd)) &
+        arr_load(dd)      = bag_load(dd) &
+        arr_last_addr(dd) = last_addr(dd) &
+        
+        !(ii).(ii : 1..arr_len(dd) =>
+            arr_route(dd, (arr_head(dd) + ii - 1) mod ROUTE_SIZE) = route(dd)(ii)
+        )
+    )
 
 INITIALISATION
-    arr_state := DRIVER * {AVAILABLE};
-    avail_count := NUM_DRIVERS
+    arr_state     := (0..NUM_DRIVERS) * {AVAILABLE};
+    avail_count   := NUM_DRIVERS + 1;
+    arr_route     := ((0..NUM_DRIVERS) * (0..max_route_idx)) * {default_order};
+    arr_head      := (0..NUM_DRIVERS) * {0};
+    arr_len       := (0..NUM_DRIVERS) * {0};
+    arr_load      := (0..NUM_DRIVERS) * {0};
+    arr_last_addr := (0..NUM_DRIVERS) * {default_addr}
 
 OPERATIONS
 
-    set_busy(dd) =
+    assign_order(dd, oid, aa, qtd) =
+        VAR hd, ln, idx, ld IN
+            hd := arr_head(dd);
+            ln := arr_len(dd);
+            idx := (hd + ln) mod ROUTE_SIZE;
+            arr_route(dd, idx) := oid;
+            arr_len(dd) := ln + 1;
+            ld := arr_load(dd);
+            arr_load(dd) := ld + qtd;
+            arr_last_addr(dd) := aa
+        END;
+
+    start_delivery(dd) =
         BEGIN
             arr_state(dd) := BUSY;
             avail_count := avail_count - 1
         END;
 
-    set_available(dd) =
-        BEGIN
-            arr_state(dd) := AVAILABLE;
-            avail_count := avail_count + 1
-        END;
-
-    st <-- get_state(dd) =
-        BEGIN
-            st := arr_state(dd)
-        END;
-
-    bb <-- is_available(dd) =
-        VAR st IN
-            st := arr_state(dd);
-            IF st = AVAILABLE THEN
-                bb := TRUE
-            ELSE
-                bb := FALSE
+    oid <-- deliver_next(dd) =
+        VAR hd, ln IN
+            hd := arr_head(dd);
+            ln := arr_len(dd);
+            oid := arr_route(dd, hd);
+            arr_head(dd) := (hd + 1) mod ROUTE_SIZE;
+            ln := ln - 1;
+            arr_len(dd) := ln;
+            IF ln = 0 THEN
+                arr_state(dd)     := AVAILABLE;
+                avail_count       := avail_count + 1;
+                arr_load(dd)      := 0;
+                arr_last_addr(dd) := default_addr
             END
         END;
 
-    cc <-- available_count =
+    clear_route(dd) =
         BEGIN
-            cc := avail_count
+            arr_head(dd)      := 0;
+            arr_len(dd)       := 0;
+            arr_load(dd)      := 0;
+            arr_last_addr(dd) := default_addr
         END
-
 END
