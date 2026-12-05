@@ -15,10 +15,8 @@ INCLUDES
     Orders
     
 INVARIANT
-    // Todos os estados só contém pedidos válidos
-    ran(placed) <: dom(who) &
-    preparing <: dom(who) &
-    ready <: dom(who)
+    // Todos os estados só contém pedidos válidos    
+    (ran(placed) \/ preparing \/ ready) <: 1 .. (current_ident - 1)
     
 OPERATIONS
     // DE ORDERS
@@ -33,9 +31,6 @@ OPERATIONS
         ELSIF size(placed) >= PLACED_SIZE THEN
             oid := 0 ||
             ee := QueueIsFull
-        ELSIF card(who) >= NUM_ORDERS THEN
-            oid := 0 ||
-            ee := MaxAmmountOfOrdersReached
         ELSE
             oid <-- finish_draft ||
             place(current_ident) ||
@@ -56,6 +51,8 @@ ee <-- create_order(aa, uu) =
             ee := DraftInProgress
         ELSIF size(placed) >= PLACED_SIZE THEN
             ee := QueueIsFull
+        ELSIF card(who) >= NUM_ORDERS THEN
+            ee := MaxAmmountOfOrdersReached
         ELSE
             create_draft(aa, uu) ||
             ee := OK
@@ -72,6 +69,8 @@ ee <-- add_product_order(pp, qtd) =
         ELSIF pp = default_prod THEN
             ee := InvalidProduct
         ELSIF qtd > MAXINT - what(current_ident)(pp) THEN
+            ee := QuantityOverflow
+        ELSIF SIGMA (pr).(pr : PRODUCT | what(current_ident)(pr)) >= MAX_ITEMS - qtd THEN 
             ee := QuantityOverflow
         ELSIF qtd = 0 THEN
             ee := InvalidProduct
@@ -182,7 +181,7 @@ ee, qtd <-- get_order_product_qtd(oid, pp) =
             res : NAT &
             res : preparing \/ {0}
         THEN
-            IF ii > 0 & ii <= PREPARING_SIZE THEN
+            IF ii >= 0 & ii <= PREPARING_SIZE - 1 THEN
                 oid := res ||
                 ee := OK
             ELSE
@@ -207,7 +206,7 @@ ee, qtd <-- get_order_product_qtd(oid, pp) =
             res : NAT &
             res : ready \/ {0}
         THEN
-            IF ii > 0 & ii <= READY_SIZE THEN
+            IF ii >= 0 & ii <= READY_SIZE - 1 THEN
                 oid := res ||
                 ee := OK
             ELSE

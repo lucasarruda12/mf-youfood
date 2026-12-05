@@ -39,8 +39,8 @@ INVARIANT
         card({pr | pr : PRODUCT & what(oid)(pr) > 0}) > 0) &
     
     // Não é possível criar um pedido com mais de MAX_ITEMS
-    !(oid).(oid : dom(what) & oid < current_ident =>
-        SIGMA(pr).(pr : PRODUCT | what(oid)(pr)) < MAX_ITEMS)
+    !(oid).(oid : dom(what) =>
+        SIGMA(pr).(pr : PRODUCT | what(oid)(pr)) <= MAX_ITEMS)
     
 
 INITIALISATION
@@ -74,6 +74,7 @@ add_product(pp, qtd) =
         pp /= default_prod &
         qtd : NAT1 &
         qtd <= MAXINT - what(current_ident)(pp) &
+        SIGMA(pr).(pr : PRODUCT | what(current_ident)(pr)) <= MAX_ITEMS - qtd &
         has_draft = TRUE 
     THEN
         what(current_ident) := what(current_ident) <+ {pp |-> (what(current_ident)(pp) + qtd)}

@@ -88,7 +88,7 @@ oid <-- finish_draft =
 discard =
     VAR pp IN        
         pp := 0;
-        WHILE pp < NUM_PRODUCTS DO
+        WHILE pp <= NUM_PRODUCTS DO
             arr_what(curr_id, pp) := 0;
             pp := pp + 1
         INVARIANT
@@ -96,7 +96,7 @@ discard =
             arr_what : (ORDER * PRODUCT) --> NAT &
             arr_what = arr_what <+ (({curr_id} * (0..(pp - 1))) * {0})
         VARIANT
-            NUM_PRODUCTS - pp
+            NUM_PRODUCTS + 1 - pp
         END;        
         
         arr_what_sum(curr_id) := 0;

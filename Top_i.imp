@@ -68,7 +68,7 @@ ee <-- add_product_order(pp, qtd) =
         ELSE
             curr_qtd <-- get_curr_qtd(pp);
             curr_sum <-- get_curr_draft_sum;
-            max_add := MAX_ITEMS - curr_qtd;
+            max_add := MAX_ITEMS - curr_sum;
             
             IF pp = default_prod THEN
                 ee := InvalidProduct

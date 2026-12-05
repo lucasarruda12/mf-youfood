@@ -15,7 +15,7 @@ VARIABLES
     ready
     
 INVARIANT
-    placed : seq(ORDER) &
+    placed : iseq(ORDER) &
     size(placed) <= PLACED_SIZE &
     
     preparing <: ORDER &
@@ -39,7 +39,10 @@ OPERATIONS
 place(oid) = 
     PRE
         oid : ORDER &
-        card(placed) < PLACED_SIZE
+        card(placed) < PLACED_SIZE &
+        oid /: ran(placed) &
+        oid /: preparing &
+        oid /: ready
     THEN
         placed := placed <- oid
     END;
@@ -134,8 +137,8 @@ ss <-- placed_size =
     
 ss <-- placed_element(ii) =
     PRE
-        ii : NAT &
-        ii < PREPARING_SIZE
+        ii : NAT1 &
+        ii <= size(placed)
     THEN
         ss := placed(ii)
     END;
