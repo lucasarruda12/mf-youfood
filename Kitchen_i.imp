@@ -132,13 +132,14 @@ ee <-- create_order(aa, uu) =
     END;
     
 ee <-- add_product_order(pp, qtd) =
-    VAR draft, cur_qtd, max_add IN
+    VAR draft, curr_qtd, curr_sum, max_add IN
         draft <-- is_draft;
         IF draft = FALSE THEN
             ee := NoDraftInProgress
         ELSE
-            cur_qtd <-- get_curr_qtd(pp);
-            max_add := MAXINT - cur_qtd;
+            curr_qtd <-- get_curr_qtd(pp);
+            curr_sum <-- get_curr_draft_sum;
+            max_add := MAX_ITEMS - curr_qtd;
             
             IF pp = default_prod THEN
                 ee := InvalidProduct
