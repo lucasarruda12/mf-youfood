@@ -27,7 +27,7 @@ VALUES
 
 CONCRETE_VARIABLES
     arr_what,
-    arr_what_qtd,
+    arr_what_sum,
     arr_where,
     arr_who,
     curr_id,
@@ -43,7 +43,7 @@ INVARIANT
     Nas operações, slot e pidx vão ser basicamente reimplementações de funções de acesso. slot é sempre idx * pidx (linha * coluna) e pidx é definido lá em Context como o identificador de cada PRODUCT. Talvez tivesse sido melhor continuar usando Nats como Product, porque aí não precisava do pidx, mas agora já é tarde demais pra voltar atrás.
     */
     arr_what : 0..max_what_idx --> NAT &
-    arr_what_qtd : 0..max_order_idx --> NAT &
+    arr_what_sum : 0..max_order_idx --> NAT &
     arr_where : 0..max_order_idx --> ADDRESS &
     arr_who : 0..max_order_idx --> USER &
     curr_id : 0..MAX_ORDERS &
@@ -63,20 +63,20 @@ INVARIANT
 
     
     !(oid).(oid : dom(what) =>
-        arr_what_qtd(oid - 1) = card({pr | pr : PRODUCT & what(oid)(pr) > 0}))
+        arr_what_sum(oid - 1) = SIGMA(pr).(pr : PRODUCT | what(oid)(pr)))
 
 INITIALISATION
     VAR ii IN
         ii := 0;
         WHILE ii < MAX_ORDERS DO
-            arr_what_qtd(ii) := 0;
+            arr_what_sum(ii) := 0;
             arr_where(ii) := default_addr;
             arr_who(ii) := default_user;
             ii := ii + 1
         INVARIANT
             ii : 0..MAX_ORDERS &
             arr_what : 0..max_what_idx --> NAT &
-            arr_what_qtd : 0..max_order_idx --> NAT &
+            arr_what_sum : 0..max_order_idx --> NAT &
             arr_where : 0..max_order_idx --> ADDRESS &
             arr_who : 0..max_order_idx --> USER
         VARIANT
@@ -107,7 +107,7 @@ create(aa, uu) =
     END;
 
 add_product(pp, qtd) =
-    VAR idx, pidx, slot, cur_qtd, cur_qnt IN
+    VAR idx, pidx, slot, cur_qtd, cur_sum IN
         idx := curr_id;
         pidx <-- get_prod_idx(pp);
         
@@ -115,11 +115,8 @@ add_product(pp, qtd) =
         slot := slot + pidx;
         cur_qtd := arr_what(slot);
         
-        IF cur_qtd = 0 THEN
-            cur_qnt := arr_what_qtd(idx);
-            arr_what_qtd(idx) := cur_qnt + 1
-        END;
-        
+        cur_sum := arr_what_sum(idx);
+        arr_what_sum(idx) := cur_sum + qtd;
         arr_what(slot) := cur_qtd + qtd
     END;
  
@@ -147,7 +144,7 @@ discard =
             NUM_PRODUCTS - jj
         END;
         
-        arr_what_qtd(curr_id) := 0;
+        arr_what_sum(curr_id) := 0;
         arr_where(curr_id) := default_addr;
         arr_who(curr_id) := default_user;
         has_draft := FALSE
@@ -179,7 +176,7 @@ pps, aa, uu <-- get_info(oid) =
         idx := oid - 1;
         aa := arr_where(idx);
         uu := arr_who(idx);
-        pps := arr_what_qtd(idx)
+        pps := arr_what_sum(idx)
     END;
     
 qtd <-- get_product_qtd(oid, pp) =
@@ -196,7 +193,7 @@ qtd <-- get_product_qtd(oid, pp) =
 bb <-- is_draft_nonempty =
     VAR cnt IN
         IF has_draft = TRUE THEN
-            cnt := arr_what_qtd(curr_id);
+            cnt := arr_what_sum(curr_id);
             IF cnt > 0 THEN
                 bb := TRUE
             ELSE
@@ -235,5 +232,10 @@ qtd <-- get_curr_qtd(pp) =
         slot := slot + pidx;
         
         qtd := arr_what(slot)
+    END;
+    
+ss <-- get_curr_draft_sum =
+    BEGIN
+        ss := arr_what_sum(curr_id)
     END
 END

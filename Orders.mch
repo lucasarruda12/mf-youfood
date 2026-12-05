@@ -36,7 +36,11 @@ INVARIANT
 
     // Não é possível criar um pedido vazio
     !(oid).(oid : dom(what) & oid < current_ident =>
-        card({pr | pr : PRODUCT & what(oid)(pr) > 0}) > 0)
+        card({pr | pr : PRODUCT & what(oid)(pr) > 0}) > 0) &
+    
+    // Não é possível criar um pedido com mais de MAX_ITEMS
+    !(oid).(oid : dom(what) & oid < current_ident =>
+        SIGMA(pr).(pr : PRODUCT | what(oid)(pr)) < MAX_ITEMS)
     
 
 INITIALISATION
@@ -131,7 +135,7 @@ pps, aa, uu <-- get_info(oid) =
     THEN
         aa := where(oid) ||
         uu := who(oid) ||
-        pps := card({pr | pr : PRODUCT & what(oid)(pr) > 0})
+        pps := SIGMA(pr).(pr : PRODUCT | what(oid)(pr))
      END;
      
 qtd <-- get_product_qtd(oid, pp) =
@@ -172,6 +176,13 @@ qtd <-- get_curr_qtd(pp) =
         has_draft = TRUE
     THEN
         qtd := what(current_ident)(pp)
+    END;
+    
+ss <-- get_curr_draft_sum =
+    PRE
+        has_draft = TRUE
+    THEN
+        ss := SIGMA(pr).(pr : PRODUCT | what(current_ident)(pr))
     END
 
 END
