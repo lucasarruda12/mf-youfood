@@ -30,7 +30,7 @@ CONCRETE_VARIABLES
     has_draft
 
 INVARIANT
-    arr_what : (0..max_order_idx) * PRODUCT --> NAT &
+    arr_what : (0..max_order_idx) * (0..NUM_PRODUCTS) --> NAT &
     arr_what_sum : 0..max_order_idx --> NAT &
     arr_where : 0..max_order_idx --> ADDRESS &
     arr_who : 0..max_order_idx --> USER &
@@ -52,7 +52,7 @@ INVARIANT
         arr_what_sum(oid - 1) = SIGMA(pr).(pr : PRODUCT | what(oid)(pr)))
 
 INITIALISATION
-    arr_what := ((0..max_order_idx) * PRODUCT) * {0};
+    arr_what := ((0..max_order_idx) * (0..NUM_PRODUCTS)) * {0};
     arr_what_sum := (0..max_order_idx) * {0};
     arr_where := (0..max_order_idx) * {default_addr};
     arr_who := (0..max_order_idx) * {default_user};
@@ -61,7 +61,7 @@ INITIALISATION
 
 OPERATIONS
 
-create(aa, uu) =
+create_draft(aa, uu) =
     BEGIN        
         has_draft := TRUE;
         arr_where(curr_id) := aa;
@@ -78,7 +78,7 @@ add_product(pp, qtd) =
         arr_what(idx, pp) := cur_qtd + qtd
     END;
  
-oid <-- place =
+oid <-- finish_draft =
     BEGIN
         oid := curr_id + 1;
         curr_id := curr_id + 1;

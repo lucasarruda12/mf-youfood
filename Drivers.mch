@@ -6,20 +6,29 @@ MACHINE
     Drivers
     
 SEES
-    Orders,
     Context
 
 VARIABLES
-    driver_state,
-    driver_route
+    state,
+    route
     
 INVARIANT
-    driver_state : DRIVER --> DRIVER_STATE &
-    driver_route : DRIVER --> iseq(ORDERS)
+    state : DRIVER --> DRIVER_STATE &
+    route : DRIVER --> seq((ORDER * ADDRESS))
     
 INITIALISATION
+    state := {} ||
+    route := {} 
 
 OPERATIONS
+    assign(oid, aa, dd) =
+        PRE
+            oid : ORDER &
+            aa : ADDRESS &
+            dd  : DRIVER
+        THEN
+            route(dd) := route(dd) <- (oid, aa)
+        END
     
 
 END

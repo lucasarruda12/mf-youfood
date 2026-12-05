@@ -174,13 +174,13 @@ static const AddressOption ADDR_OPTIONS[] = {
 #define NUM_ADDRS ((int)(sizeof(ADDR_OPTIONS) / sizeof(ADDR_OPTIONS[0])))
 
 static const ProductOption PRODUCT_OPTIONS[] = {
-    { Context__default_prod, "Select Product..." },
-    { Context__burger,       "Burger" },
-    { Context__pizza,        "Pizza" },
-    { Context__hotdog,       "Hot Dog" },
-    { Context__salad,        "Salad" },
-    { Context__fries,        "Fries" },
-    { Context__soda,         "Coca-Cola" },
+    { 0, "Select Product..." },
+    { 1,       "Burger" },
+    { 2,        "Pizza" },
+    { 3,       "Hot Dog" },
+    { 4,        "Salad" },
+    { 5,        "Fries" },
+    { 6,         "Coca-Cola" },
 };
 #define NUM_PRODUCTS ((int)(sizeof(PRODUCT_OPTIONS) / sizeof(PRODUCT_OPTIONS[0])))
 

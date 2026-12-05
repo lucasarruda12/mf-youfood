@@ -52,7 +52,7 @@ INITIALISATION
 
 OPERATIONS
 
-create(aa, uu) =
+create_draft(aa, uu) =
   PRE
     aa : ADDRESS &
     uu : USER &
@@ -79,7 +79,7 @@ add_product(pp, qtd) =
         what(current_ident) := what(current_ident) <+ {pp |-> (what(current_ident)(pp) + qtd)}
     END;
     
-oid <-- place =
+oid <-- finish_draft =
     PRE
         has_draft = TRUE &
         card({pr | pr : PRODUCT & what(current_ident)(pr) > 0}) > 0

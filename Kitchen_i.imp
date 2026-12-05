@@ -82,135 +82,13 @@ INITIALISATION
     
 
 OPERATIONS
-    
-ee, oid <-- place_order =
-    VAR draft, non_empty, q_full IN
-        draft <-- is_draft;
-        q_full <-- is_queue_full;
-        IF draft = FALSE THEN
-            oid := 0;
-            ee := NoDraftInProgress
-        ELSE
-            non_empty <-- is_draft_nonempty;
-            q_full <-- is_queue_full;
-            
-            IF non_empty = FALSE THEN
-                oid := 0;
-                ee := EmptyOrder
-            ELSIF q_full = TRUE THEN
-                oid := 0;
-                ee := QueueIsFull
-            ELSE
-                oid <-- place;
-                push(oid);
-                ee := OK
-            END
-        END
-    END;
-
-
-ee <-- create_order(aa, uu) =
-    VAR draft, q_full, o_full IN
-        draft <-- is_draft;
-        q_full <-- is_queue_full;
-        o_full <-- is_orders_full;
-        
-        IF aa = default_addr THEN
-            ee := InvalidAddress
-        ELSIF uu = default_user THEN
-            ee := InvalidUser
-        ELSIF draft = TRUE THEN
-            ee := DraftInProgress
-        ELSIF q_full = TRUE THEN
-            ee := QueueIsFull
-        ELSIF o_full = TRUE THEN
-            ee := MaxAmmountOfOrdersReached
-        ELSE
-            create(aa, uu);
-            ee := OK
-        END
-    END;
-    
-ee <-- add_product_order(pp, qtd) =
-    VAR draft, curr_qtd, curr_sum, max_add IN
-        draft <-- is_draft;
-        IF draft = FALSE THEN
-            ee := NoDraftInProgress
-        ELSE
-            curr_qtd <-- get_curr_qtd(pp);
-            curr_sum <-- get_curr_draft_sum;
-            max_add := MAX_ITEMS - curr_qtd;
-            
-            IF pp = default_prod THEN
-                ee := InvalidProduct
-            ELSIF qtd = 0 THEN
-                ee := InvalidProduct
-            ELSIF qtd > max_add THEN
-                ee := QuantityOverflow
-            ELSE
-                add_product(pp, qtd);
-                ee := OK
-            END
-        END
-    END;
-
-ee <-- discard_order =
-    VAR draft IN
-        draft <-- is_draft;
-        IF draft = TRUE THEN
-            discard;
-            ee := OK
-        ELSE
-            ee := NoDraftInProgress
-        END
-    END;
-    
-ee, pps, aa, uu <-- get_order_info(ii) =
-    VAR ex IN
-        ex <-- exists(ii);
-        IF ex = TRUE THEN
-            pps, aa, uu <-- get_info(ii);
-            ee := OK
-        ELSE
-            aa  := default_addr;
-            uu  := default_user;
-            pps := 0;
-            ee := InvalidOrderNumber
-        END
-    END;
-    
-ee, qtd <-- get_order_product_qtd(oid, pp) =
-    VAR ex IN
-        ex <-- exists(oid);
-        IF ex = TRUE THEN
-            qtd <-- get_product_qtd(oid, pp);
-            ee := OK
-        ELSE
-            qtd := 0;
-            ee := InvalidOrderNumber
-        END
-    END;
-    
-ok, ss <-- get_placed_size =
+place(oid) =
     BEGIN
-        ss <-- get_size;
-        ok := OK
+        push(oid)
     END;
-    
-ok, ee <-- get_placed_element(ii) =
-    VAR sze IN
-        sze <-- get_size;
-        IF ii >= 1 & ii <= sze THEN
-            ee <-- get_element(ii);
-            ok := OK
-        ELSE
-            ee := 0;
-            ok := OutOfBounds
-        END
-    END;
-    
+      
 // Essas duas coisas ficaram extremamente complicaaaaaadas. Odeio fazer loop!!!!
-take_next_order =
+take_next =
     VAR ii, slot, val, oid IN
         oid <-- pop;
         ii := 0;
@@ -234,7 +112,7 @@ take_next_order =
     END;
 
 
-mark_order_ready(oid) =
+mark_ready(oid) =
     VAR ii, p_slot, r_slot, val IN
         ii := 0;
         p_slot := 0;
@@ -345,24 +223,34 @@ bb <-- is_order_in_counter(oid) =
             END
         END  
     END;
+
+
+ss <-- placed_size =
+    BEGIN
+        ss <-- get_size
+    END;
+   
+ss <-- placed_element(ii) =
+    BEGIN
+        ss <-- get_element(ii)
+    END;
     
-    
-   ss <-- get_preparing_size =
+ss <-- preparing_size =
     BEGIN
         ss := prep_count
     END;
 
-pp <-- get_preparing_element(ii) =
+pp <-- preparing_element(ii) =
     BEGIN
         pp := arr_preparing(ii)
     END;
 
-ss <-- get_ready_size =
+ss <-- ready_size =
     BEGIN
         ss := ready_count
     END;
 
-pp <-- get_ready_element(ii) =
+pp <-- ready_element(ii) =
     BEGIN        
         pp := arr_ready(ii)
     END
