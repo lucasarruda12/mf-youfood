@@ -22,6 +22,8 @@ PROMOTES
     get_order_product_qtd,
     kitchen_take_next_order,
     kitchen_ready_order,
+    dispatch_step,
+    send_driver,
     get_kitchen_size,
     get_kitchen_element,
     get_placed_size,

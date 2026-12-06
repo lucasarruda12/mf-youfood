@@ -23,7 +23,8 @@ CONSTANTS
     NUM_ORDERS,
     NUM_DRIVERS,
     NUM_PRODUCTS,
-    
+    NUM_ZONES,
+        
     ORDER,
     ADDRESS,
     USER,
@@ -43,6 +44,7 @@ PROPERTIES
     NUM_ADDRESSES : NAT1 &
     NUM_USERS : NAT1 &
     NUM_DRIVERS : NAT1 &
+    NUM_ZONES : NAT1 &
     
     PLACED_SIZE : NAT1 &
     PLACED_SIZE <= NUM_ORDERS &
