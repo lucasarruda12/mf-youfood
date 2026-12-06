@@ -72,8 +72,9 @@ Problemas com as soluções
 Vou anexar aqui todas as conversas que eu tive com o Gemini sobre esse trabalho. Foram todas sobre a interface gráfica, a conexão com o componente `Top` e sobre amenizar trabalhos de corno.
 
 Sobre a UI:
-- https://share.gemini.google/ZeEyZ5nadDfT
-- https://share.gemini.google/8PYXUt5mJFf4
+- https://share.gemini.google/8PYXUt5mJFf4 (primeira convesa, inclui papos sobre o `Top`)
+- https://share.gemini.google/ZeEyZ5nadDfT (sobre a parte da cozinha)
+- https://share.gemini.google/o4sOQmMuifS4 (sobre a parte dos entregadores)
 
 Sobre trabalho de corno:
 - https://share.gemini.google/ZCY3aM6PHDnL
