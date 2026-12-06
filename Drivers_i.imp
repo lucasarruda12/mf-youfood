@@ -105,5 +105,27 @@ OPERATIONS
             arr_len(dd)       := 0;
             arr_load(dd)      := 0;
             arr_last_addr(dd) := default_addr
+        END;
+        
+
+    bb <-- is_driver_available(dd) =
+        VAR ss IN
+            ss := arr_state(dd);
+            
+            IF ss = AVAILABLE THEN
+                bb := TRUE
+            ELSE
+                bb := FALSE
+            END
+        END;
+        
+   ss <-- get_route_size(dd) =
+        BEGIN
+            ss := arr_len(dd)
+        END;
+        
+   ss <-- get_bag_load(dd) =
+        BEGIN
+            ss := arr_load(dd)
         END
 END

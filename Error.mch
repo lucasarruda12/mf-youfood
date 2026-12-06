@@ -14,9 +14,10 @@ SETS
         OK,
         OutOfBounds,
         QueueIsFull,
-    QueueIsEmpty,
+        QueueIsEmpty,
         KitchenIsFull,
         CounterIsFull,
+        CounterIsEmpty,
         InvalidOrderNumber,
         InvalidAddress,
         InvalidUser,
@@ -25,7 +26,10 @@ SETS
         MaxAmmountOfOrdersReached,
         NoDraftInProgress,
         EmptyOrder,
-        QuantityOverflow        
+        QuantityOverflow,
+        NoAvailableDrivers,
+        DriverIsBusy,
+        EmptyRoute
     }
     
 OPERATIONS

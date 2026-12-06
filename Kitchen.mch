@@ -66,6 +66,14 @@ mark_ready(oid) =
         ready := ready \/ {oid}
     END;
     
+take_ready(oid) =
+    PRE
+        oid : ORDER &
+        oid : ready
+    THEN
+        ready := ready - {oid}
+    END;
+    
 bb <-- is_queue_empty =
     IF size(placed) = 0 THEN
         bb := TRUE

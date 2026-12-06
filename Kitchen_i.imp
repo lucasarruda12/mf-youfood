@@ -151,6 +151,27 @@ mark_ready(oid) =
         ready_count := ready_count + 1
     END;
 
+take_ready(oid) = 
+    VAR ii, r_slot, val IN
+        ii := 0;
+        r_slot := 0;
+        WHILE ii < READY_SIZE DO
+            val := arr_ready(ii);
+            IF val = oid THEN
+                r_slot := ii
+            END;
+            ii := ii + 1
+        INVARIANT
+            ii : 0..READY_SIZE &
+            r_slot : 0..(READY_SIZE - 1) &
+            (#jj.(jj : 0..(ii - 1) & arr_ready(jj) = oid) => arr_ready(r_slot) = oid)
+        VARIANT
+            READY_SIZE - ii
+        END;
+        arr_ready(r_slot) := 0;
+        ready_count := ready_count - 1
+   END;
+
 bb <-- is_kitchen_empty =
     IF prep_count = 0 THEN
         bb := TRUE

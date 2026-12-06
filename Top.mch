@@ -11,209 +11,22 @@ SEES
     Error
     
 INCLUDES
-    Kitchen, 
-    Orders
+    Youfood
     
-INVARIANT
-    // Todos os estados só contém pedidos válidos    
-    (ran(placed) \/ preparing \/ ready) <: 1 .. (current_ident - 1)
-    
-OPERATIONS
-    // DE ORDERS
-    ee, oid <-- place_order =
-    BEGIN
-        IF has_draft = FALSE THEN
-            oid := 0 ||
-            ee := NoDraftInProgress
-        ELSIF card({pr | pr : PRODUCT & what(current_ident)(pr) > 0}) = 0 THEN
-            oid := 0 ||
-            ee := EmptyOrder
-        ELSIF size(placed) >= PLACED_SIZE THEN
-            oid := 0 ||
-            ee := QueueIsFull
-        ELSE
-            oid <-- finish_draft ||
-            place(current_ident) ||
-            ee := OK
-        END
-    END;
-    
-ee <-- create_order(aa, uu) =
-    PRE
-        aa : ADDRESS &
-        uu : USER
-    THEN
-        IF aa = default_addr THEN
-            ee := InvalidAddress
-        ELSIF uu = default_user THEN
-            ee := InvalidUser
-        ELSIF has_draft = TRUE THEN
-            ee := DraftInProgress
-        ELSIF size(placed) >= PLACED_SIZE THEN
-            ee := QueueIsFull
-        ELSIF card(who) >= NUM_ORDERS THEN
-            ee := MaxAmmountOfOrdersReached
-        ELSE
-            create_draft(aa, uu) ||
-            ee := OK
-        END
-    END;
-
-ee <-- add_product_order(pp, qtd) =
-    PRE
-        pp : PRODUCT &
-        qtd : NAT
-    THEN
-        IF has_draft = FALSE THEN
-            ee := NoDraftInProgress
-        ELSIF pp = default_prod THEN
-            ee := InvalidProduct
-        ELSIF qtd > MAXINT - what(current_ident)(pp) THEN
-            ee := QuantityOverflow
-        ELSIF SIGMA (pr).(pr : PRODUCT | what(current_ident)(pr)) >= MAX_ITEMS - qtd THEN 
-            ee := QuantityOverflow
-        ELSIF qtd = 0 THEN
-            ee := InvalidProduct
-        ELSE
-            add_product(pp, qtd) ||
-            ee := OK
-        END
-    END;
-    
-ee <-- discard_order =
-    BEGIN
-        IF has_draft = TRUE THEN
-            discard ||
-            ee := OK
-        ELSE
-            ee := NoDraftInProgress
-        END
-    END;
-
-ee, pps, aa, uu <-- get_order_info(ii) =
-    PRE
-        ii : NAT
-    THEN
-        IF ii : dom(what) THEN
-            pps, aa, uu <-- get_info(ii) ||
-            ee := OK
-        ELSE
-            aa  := default_addr ||
-            uu  := default_user ||
-            pps := 0 ||
-            ee := InvalidOrderNumber
-        END
-    END;
-    
-ee, qtd <-- get_order_product_qtd(oid, pp) =
-    PRE
-        oid : NAT &
-        pp : PRODUCT
-    THEN
-        IF oid : dom(what) THEN
-            qtd <-- get_product_qtd(oid, pp) ||
-            ee := OK
-        ELSE
-            qtd := 0 ||
-            ee := InvalidOrderNumber
-        END
-    END;
-
-    
-    // DE KITCHEN
-    ee <-- kitchen_take_next_order =
-        IF card(preparing) >= PREPARING_SIZE THEN
-          ee := KitchenIsFull
-        ELSIF card(placed) = 0 THEN
-          ee := QueueIsEmpty
-        ELSE
-            take_next ||
-            ee := OK
-        END;
-    
-    ee <-- kitchen_ready_order(oid) =
-        PRE
-            oid : NAT
-        THEN
-            IF card(ready) >= READY_SIZE THEN 
-                ee := CounterIsFull
-            ELSIF oid /: preparing THEN
-                ee := InvalidOrderNumber
-            ELSE
-                mark_ready(oid) ||
-                ee := OK
-            END
-        END;
-        
-    ee, ss <-- get_kitchen_size =
-        BEGIN
-            ee := OK ||
-            ss := card(preparing)
-        END;
-        
-    ok, ss <-- get_placed_size =
-        BEGIN
-            ss := size(placed) ||
-            ok := OK
-        END;
-
-    ok, ee <-- get_placed_element(ii) =
-        PRE
-            ii : NAT
-        THEN
-            IF ii > 0 & ii <= size(placed) THEN
-                ee := placed(ii) ||
-                ok := OK
-            ELSE
-                ee := 0 ||
-                ok := OutOfBounds
-            END
-        END;
-
-        
-    // Não sei se isso é a forma mais bonita de resolver... mas funciona :P
-    // Eu quero expor um método pra ui conseguir pegar cada elemento do array, mas a máquina abstrata não sabe que isso aqui é um array... então pra ela qualquer um serve.
-    ee, oid <-- get_kitchen_element(ii) =
-        PRE
-        ii : NAT
-    THEN
-        ANY res WHERE
-            res : NAT &
-            res : preparing \/ {0}
-        THEN
-            IF ii >= 0 & ii <= PREPARING_SIZE - 1 THEN
-                oid := res ||
-                ee := OK
-            ELSE
-                oid := 0 ||
-                ee := OutOfBounds
-            END
-        END
-    END;
-    
-    ee, ss <-- get_counter_size =
-        BEGIN
-            ee := OK ||
-            ss := card(ready)
-        END;
-        
-        
-   ee, oid <-- get_counter_element(ii) =
-    PRE
-        ii : NAT
-    THEN
-        ANY res WHERE
-            res : NAT &
-            res : ready \/ {0}
-        THEN
-            IF ii >= 0 & ii <= READY_SIZE - 1 THEN
-                oid := res ||
-                ee := OK
-            ELSE
-                oid := 0 ||
-                ee := OutOfBounds
-            END
-        END
-    END
+PROMOTES
+    place_order,
+    create_order,
+    add_product_order,
+    discard_order,
+    get_order_info,
+    get_order_product_qtd,
+    kitchen_take_next_order,
+    kitchen_ready_order,
+    get_kitchen_size,
+    get_kitchen_element,
+    get_placed_size,
+    get_placed_element,
+    get_counter_size,
+    get_counter_element
 
 END

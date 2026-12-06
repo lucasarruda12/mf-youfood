@@ -84,6 +84,30 @@ OPERATIONS
             route(dd)     := <> ||
             bag_load(dd)  := 0 ||
             last_addr(dd) := default_addr
-        END
+        END;
 
+    bb <-- is_driver_available(dd) =
+        PRE
+            dd : DRIVER
+        THEN
+            IF driver_state(dd) = AVAILABLE THEN
+                bb := TRUE
+            ELSE
+                bb := FALSE
+            END
+        END;
+        
+    ss <-- get_route_size(dd) =
+        PRE
+            dd : DRIVER
+        THEN
+            ss := size(route(dd))
+        END;
+        
+   ss <-- get_bag_load(dd) =
+        PRE
+            dd : DRIVER
+        THEN
+            ss := bag_load(dd)
+        END
 END

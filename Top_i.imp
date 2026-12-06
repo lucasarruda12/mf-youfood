@@ -9,207 +9,22 @@ SEES
   Error
   
 IMPORTS
-    Kitchen, Orders
+    Youfood
     
-OPERATIONS
-    ee, oid <-- place_order =
-    VAR draft, non_empty, q_full IN
-        draft <-- is_draft;
-        q_full <-- is_queue_full;
-        IF draft = FALSE THEN
-            oid := 0;
-            ee := NoDraftInProgress
-        ELSE
-            non_empty <-- is_draft_nonempty;
-            q_full <-- is_queue_full;
-            
-            IF non_empty = FALSE THEN
-                oid := 0;
-                ee := EmptyOrder
-            ELSIF q_full = TRUE THEN
-                oid := 0;
-                ee := QueueIsFull
-            ELSE
-                oid <-- finish_draft;
-                place(oid);
-                ee := OK
-            END
-        END
-    END;
-
-
-ee <-- create_order(aa, uu) =
-    VAR draft, q_full, o_full IN
-        draft <-- is_draft;
-        q_full <-- is_queue_full;
-        o_full <-- is_orders_full;
-        
-        IF aa = default_addr THEN
-            ee := InvalidAddress
-        ELSIF uu = default_user THEN
-            ee := InvalidUser
-        ELSIF draft = TRUE THEN
-            ee := DraftInProgress
-        ELSIF q_full = TRUE THEN
-            ee := QueueIsFull
-        ELSIF o_full = TRUE THEN
-            ee := MaxAmmountOfOrdersReached
-        ELSE
-            create_draft(aa, uu);
-            ee := OK
-        END
-    END;
+PROMOTES
+    place_order,
+    create_order,
+    add_product_order,
+    discard_order,
+    get_order_info,
+    get_order_product_qtd,
+    kitchen_take_next_order,
+    kitchen_ready_order,
+    get_kitchen_size,
+    get_kitchen_element,
+    get_placed_size,
+    get_placed_element,
+    get_counter_size,
+    get_counter_element
     
-ee <-- add_product_order(pp, qtd) =
-    VAR draft, curr_qtd, curr_sum, max_add IN
-        draft <-- is_draft;
-        IF draft = FALSE THEN
-            ee := NoDraftInProgress
-        ELSE
-            curr_qtd <-- get_curr_qtd(pp);
-            curr_sum <-- get_curr_draft_sum;
-            max_add := MAX_ITEMS - curr_sum;
-            
-            IF pp = default_prod THEN
-                ee := InvalidProduct
-            ELSIF qtd = 0 THEN
-                ee := InvalidProduct
-            ELSIF qtd > max_add THEN
-                ee := QuantityOverflow
-            ELSE
-                add_product(pp, qtd);
-                ee := OK
-            END
-        END
-    END;
-
-ee <-- discard_order =
-    VAR draft IN
-        draft <-- is_draft;
-        IF draft = TRUE THEN
-            discard;
-            ee := OK
-        ELSE
-            ee := NoDraftInProgress
-        END
-    END;
-    
-ee, pps, aa, uu <-- get_order_info(ii) =
-    VAR ex IN
-        ex <-- exists(ii);
-        IF ex = TRUE THEN
-            pps, aa, uu <-- get_info(ii);
-            ee := OK
-        ELSE
-            aa  := default_addr;
-            uu  := default_user;
-            pps := 0;
-            ee := InvalidOrderNumber
-        END
-    END;
-    
-ee, qtd <-- get_order_product_qtd(oid, pp) =
-    VAR ex IN
-        ex <-- exists(oid);
-        IF ex = TRUE THEN
-            qtd <-- get_product_qtd(oid, pp);
-            ee := OK
-        ELSE
-            qtd := 0;
-            ee := InvalidOrderNumber
-        END
-    END;
-    
-ok, ss <-- get_placed_size =
-    BEGIN
-        ss <-- placed_size;
-        ok := OK
-    END;
-    
-ok, ee <-- get_placed_element(ii) =
-    VAR sze IN
-        sze <-- placed_size;
-        IF ii >= 1 & ii <= sze THEN
-            ee <-- placed_element(ii);
-            ok := OK
-        ELSE
-            ee := 0;
-            ok := OutOfBounds
-        END
-    END;
-    
-    ee <-- kitchen_take_next_order =
-        VAR k_full, q_empty IN
-            q_empty <-- is_queue_empty;
-            k_full <-- is_kitchen_full;
-            
-            IF q_empty = TRUE THEN
-                ee := QueueIsEmpty
-            ELSIF k_full = TRUE THEN
-                ee := KitchenIsFull
-            ELSE
-                ee := OK;
-                take_next
-            END
-        END;
-    
-    ee <-- kitchen_ready_order(oid) =
-    VAR o_in_kitchen, c_full IN
-        c_full <-- is_counter_full;
-        IF c_full = TRUE THEN
-            ee := CounterIsFull
-        ELSIF oid = 0 THEN
-            ee := InvalidOrderNumber
-        ELSE
-            o_in_kitchen <-- is_order_in_kitchen(oid);
-            IF o_in_kitchen = FALSE THEN
-                ee := InvalidOrderNumber
-            ELSE
-                mark_ready(oid);
-                ee := OK
-            END
-        END
-    END;
-    
-    
-    ee, ss <-- get_kitchen_size =
-        BEGIN
-            ee := OK;
-            ss <-- preparing_size
-        END;
-        
-    // Não sei se isso é a forma mais bonita de resolver... mas funciona :P
-    // Eu quero expor um método pra ui conseguir pegar cada elemento do array, mas a máquina abstrata não sabe que isso aqui é um array... então pra ela qualquer um serve.
-   ee, oid <-- get_kitchen_element(ii) =
-        VAR idx, f_oid IN
-            IF ii = 0 or ii > PREPARING_SIZE THEN
-                oid := 0;
-                ee := OutOfBounds
-            ELSE
-                idx := ii - 1;
-                f_oid <-- preparing_element(idx);
-                oid := f_oid;
-                ee := OK
-            END
-        END;
-    
-    ee, ss <-- get_counter_size =
-        BEGIN
-            ee := OK;
-            ss <-- ready_size
-        END;
-        
-        
-   ee, oid <-- get_counter_element(ii) =
-        VAR idx, f_oid IN
-            IF ii = 0 or ii > READY_SIZE THEN
-                oid := 0;
-                ee := OutOfBounds
-            ELSE
-                idx := ii - 1;
-                f_oid <-- ready_element(idx);
-                oid := f_oid;
-                ee := OK
-            END
-        END
 END
