@@ -50,10 +50,6 @@ static void clamp_selection(int *sel, int size) {
 }
 
 int main(void) {
-    Driver drivers[MAX_DRIVERS];
-    int d_count = 0;
-    init_sample_drivers(drivers, &d_count);
-
     Context__INITIALISATION();
     Error__INITIALISATION();
     Top__INITIALISATION();
@@ -73,12 +69,14 @@ int main(void) {
     }
 
     AppState state = {
-        .active_pane = PANE_PLACED,
-        .sel_placed  = 0,
-        .sel_kitchen = 0,
-        .sel_counter = 0,
-        .toast_msg   = "",
-        .toast_color = UI_COLOR_GREEN
+        .active_pane      = PANE_PLACED,
+        .sel_placed       = 0,
+        .sel_kitchen      = 0,
+        .sel_counter      = 0,
+        .sel_driver       = 0,
+        .sel_driver_order = 0,
+        .toast_msg        = "",
+        .toast_color      = UI_COLOR_GREEN
     };
 
     UiWindows wins = {0};
@@ -101,12 +99,20 @@ int main(void) {
 
         int32_t kitchen_ids[MAX_SLOTS];
         int32_t counter_ids[MAX_SLOTS];
+        DriverView drivers[MAX_DRIVERS];
         int prep_sz    = collect_kitchen_orders(kitchen_ids, MAX_SLOTS);
         int counter_sz = collect_counter_orders(counter_ids, MAX_SLOTS);
+        int drv_count  = collect_drivers(drivers, MAX_DRIVERS);
 
         clamp_selection(&state.sel_placed, (int)placed_sz);
         clamp_selection(&state.sel_kitchen, prep_sz);
         clamp_selection(&state.sel_counter, counter_sz);
+        clamp_selection(&state.sel_driver, drv_count);
+        if (drv_count > 0) {
+            clamp_selection(&state.sel_driver_order, drivers[state.sel_driver].route_count);
+        } else {
+            state.sel_driver_order = 0;
+        }
 
         int32_t inspected_oid = 0;
         const char *inspected_state = STATE_NONE;
@@ -121,6 +127,12 @@ int main(void) {
         } else if (state.active_pane == PANE_READY && counter_sz > 0) {
             inspected_oid = counter_ids[state.sel_counter];
             inspected_state = STATE_READY;
+        } else if (state.active_pane == PANE_DRIVERS && drv_count > 0) {
+            const DriverView *dv = &drivers[state.sel_driver];
+            if (dv->route_count > 0) {
+                inspected_oid   = dv->route_ids[state.sel_driver_order];
+                inspected_state = dv->is_busy ? STATE_DELIVERING : STATE_ASSIGNED;
+            }
         }
 
         render_footer(h, w);
@@ -128,7 +140,9 @@ int main(void) {
         render_kitchen(wins.kitchen, kitchen_ids, prep_sz, state.sel_kitchen, state.active_pane == PANE_PREPARING);
         render_counter(wins.counter, counter_ids, counter_sz, state.sel_counter, state.active_pane == PANE_READY);
         render_details(wins.details, inspected_oid, inspected_state);
-        render_drivers(wins.drivers, drivers, d_count);
+        render_drivers(wins.drivers, drivers, drv_count,
+                       state.sel_driver, state.sel_driver_order,
+                       state.active_pane == PANE_DRIVERS);
         render_toast(h, w, &state);
         doupdate();
 
@@ -169,21 +183,108 @@ int main(void) {
                     ui_set_toast(&state, UI_COLOR_RED, "%s", error_to_str(err));
                 }
             }
-        } else if (ch == KEY_LEFT || ch == KEY_UP) {
+        } else if (ch == 'a' || ch == 'A') {
+            Error__ERROR err = Error__OK;
+            Top__dispatch_step(&err);
+            if (err == Error__OK) {
+                ui_set_toast(&state, UI_COLOR_GREEN, "%s", MSG_DISPATCH_OK);
+            } else {
+                ui_set_toast(&state, UI_COLOR_RED, "%s", error_to_str(err));
+            }
+        } else if (ch == 's' || ch == 'S') {
+            if (state.active_pane != PANE_DRIVERS) {
+                ui_set_toast(&state, UI_COLOR_YELLOW, "%s", MSG_FOCUS_DRIVERS_FIRST);
+            } else if (drv_count <= 0) {
+                ui_set_toast(&state, UI_COLOR_RED, "%s", MSG_NO_DRIVER_SELECTED);
+            } else {
+                Context__DRIVER dd = drivers[state.sel_driver].id;
+                Error__ERROR err = Error__OK;
+                Top__send_driver(dd, &err);
+                if (err == Error__OK) {
+                    ui_set_toast(&state, UI_COLOR_GREEN, FMT_DRIVER_SENT, (int)dd);
+                } else {
+                    ui_set_toast(&state, UI_COLOR_RED, "%s", error_to_str(err));
+                }
+            }
+        } else if (ch == 'd' || ch == 'D') {
+            if (state.active_pane != PANE_DRIVERS) {
+                ui_set_toast(&state, UI_COLOR_YELLOW, "%s", MSG_FOCUS_DRIVERS_FIRST);
+            } else if (drv_count <= 0) {
+                ui_set_toast(&state, UI_COLOR_RED, "%s", MSG_NO_DRIVER_SELECTED);
+            } else {
+                const DriverView *dv = &drivers[state.sel_driver];
+                int32_t next_oid = (dv->route_count > 0) ? dv->route_ids[0] : 0;
+                Error__ERROR err = Error__OK;
+                int32_t oid = 0;
+                Top__driver_deliver_next(dv->id, &err, &oid);
+                if (err == Error__OK) {
+                    ui_set_toast(&state, UI_COLOR_GREEN, FMT_ORDER_DELIVERED, (int)oid, (int)next_oid);
+                } else {
+                    ui_set_toast(&state, UI_COLOR_RED, "%s", error_to_str(err));
+                }
+            }
+        } else if (ch == 'b' || ch == 'B') {
+            if (state.active_pane != PANE_DRIVERS) {
+                ui_set_toast(&state, UI_COLOR_YELLOW, "%s", MSG_FOCUS_DRIVERS_FIRST);
+            } else if (drv_count <= 0) {
+                ui_set_toast(&state, UI_COLOR_RED, "%s", MSG_NO_DRIVER_SELECTED);
+            } else {
+                Context__DRIVER dd = drivers[state.sel_driver].id;
+                Error__ERROR err = Error__OK;
+                Top__driver_return(dd, &err);
+                if (err == Error__OK) {
+                    ui_set_toast(&state, UI_COLOR_GREEN, FMT_DRIVER_RETURNED, (int)dd);
+                } else {
+                    ui_set_toast(&state, UI_COLOR_RED, "%s", error_to_str(err));
+                }
+            }
+        } else if (ch == KEY_UP) {
             if (state.active_pane == PANE_PLACED && placed_sz > 0) {
                 state.sel_placed = (state.sel_placed - 1 + (int)placed_sz) % (int)placed_sz;
             } else if (state.active_pane == PANE_PREPARING && prep_sz > 0) {
                 state.sel_kitchen = (state.sel_kitchen - 1 + prep_sz) % prep_sz;
             } else if (state.active_pane == PANE_READY && counter_sz > 0) {
                 state.sel_counter = (state.sel_counter - 1 + counter_sz) % counter_sz;
+            } else if (state.active_pane == PANE_DRIVERS && drv_count > 0) {
+                state.sel_driver = (state.sel_driver - 1 + drv_count) % drv_count;
+                state.sel_driver_order = 0;
             }
-        } else if (ch == KEY_RIGHT || ch == KEY_DOWN) {
+        } else if (ch == KEY_DOWN) {
             if (state.active_pane == PANE_PLACED && placed_sz > 0) {
                 state.sel_placed = (state.sel_placed + 1) % (int)placed_sz;
             } else if (state.active_pane == PANE_PREPARING && prep_sz > 0) {
                 state.sel_kitchen = (state.sel_kitchen + 1) % prep_sz;
             } else if (state.active_pane == PANE_READY && counter_sz > 0) {
                 state.sel_counter = (state.sel_counter + 1) % counter_sz;
+            } else if (state.active_pane == PANE_DRIVERS && drv_count > 0) {
+                state.sel_driver = (state.sel_driver + 1) % drv_count;
+                state.sel_driver_order = 0;
+            }
+        } else if (ch == KEY_LEFT) {
+            if (state.active_pane == PANE_PLACED && placed_sz > 0) {
+                state.sel_placed = (state.sel_placed - 1 + (int)placed_sz) % (int)placed_sz;
+            } else if (state.active_pane == PANE_PREPARING && prep_sz > 0) {
+                state.sel_kitchen = (state.sel_kitchen - 1 + prep_sz) % prep_sz;
+            } else if (state.active_pane == PANE_READY && counter_sz > 0) {
+                state.sel_counter = (state.sel_counter - 1 + counter_sz) % counter_sz;
+            } else if (state.active_pane == PANE_DRIVERS && drv_count > 0) {
+                int rcnt = drivers[state.sel_driver].route_count;
+                if (rcnt > 0) {
+                    state.sel_driver_order = (state.sel_driver_order - 1 + rcnt) % rcnt;
+                }
+            }
+        } else if (ch == KEY_RIGHT) {
+            if (state.active_pane == PANE_PLACED && placed_sz > 0) {
+                state.sel_placed = (state.sel_placed + 1) % (int)placed_sz;
+            } else if (state.active_pane == PANE_PREPARING && prep_sz > 0) {
+                state.sel_kitchen = (state.sel_kitchen + 1) % prep_sz;
+            } else if (state.active_pane == PANE_READY && counter_sz > 0) {
+                state.sel_counter = (state.sel_counter + 1) % counter_sz;
+            } else if (state.active_pane == PANE_DRIVERS && drv_count > 0) {
+                int rcnt = drivers[state.sel_driver].route_count;
+                if (rcnt > 0) {
+                    state.sel_driver_order = (state.sel_driver_order + 1) % rcnt;
+                }
             }
         }
     }

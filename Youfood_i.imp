@@ -14,6 +14,40 @@ IMPORTS
     Kitchen, Orders, Drivers
     
 OPERATIONS
+    ee, busy, load, rsize <-- get_driver_info(dd) =
+        BEGIN
+            ee := OK;
+            busy <-- is_driver_busy(dd);
+            load <-- get_bag_load(dd);
+            rsize <-- get_route_size(dd)
+        END;
+        
+    ee, oid <-- get_driver_route_element(dd, ii) =
+        VAR rsize IN
+            rsize <-- get_route_size(dd);  
+            IF ii <= rsize THEN
+                ee := OK;
+                oid <-- get_route_element(dd, ii)
+            ELSE
+                ee := OutOfBounds;
+                oid := 0
+            END
+        END;
+        
+    ee <-- driver_return(dd) =
+        VAR busy, rsize IN
+            busy <-- is_driver_busy(dd);
+            rsize <-- get_route_size(dd);
+            IF busy = FALSE THEN
+                ee := DriverNotBusy
+            ELSIF rsize > 0 THEN
+                ee := RouteNotEmpty
+            ELSE
+                ee := OK;
+                return(dd)
+            END
+        END;
+    
     // Funciona. O importante é que funciona. Não mexer em nada. Pelo amor de Deus. Se parar de funcionar, nunca mais volta. Está colado com fé e esperança.
     ee <-- dispatch_step =
     VAR
@@ -68,6 +102,14 @@ OPERATIONS
                 found : BOOL
             VARIANT
                 NUM_DRIVERS + 1 - dd
+            END;
+            
+            IF found = TRUE THEN
+                take_ready(best_oid);
+                assign_order(best_dd, best_oid, best_aa, best_pps);
+                ee := OK
+            ELSE
+                ee := NoAvailableDrivers
             END
        END
    END;
@@ -112,8 +154,22 @@ ee <-- send_driver(dd) =
             END
         END
     END;
-
-
+        
+ee, oid <-- driver_deliver_next(dd) =
+    VAR avail IN
+        avail <-- is_driver_available(dd);
+        IF dd = 0 THEN
+            oid := 0;
+            ee := InvalidDriver
+        ELSIF avail = TRUE THEN
+            oid := 0;
+            ee := DriverNotBusy
+        ELSE
+            oid <-- deliver_next(dd);
+            ee := OK
+        END
+    END;
+    
 ee <-- create_order(aa, uu) =
     VAR draft, q_full, o_full IN
         draft <-- is_draft;

@@ -29,6 +29,10 @@ PROMOTES
     get_placed_size,
     get_placed_element,
     get_counter_size,
-    get_counter_element
+    get_counter_element,
+    get_driver_route_element,
+    driver_deliver_next,
+    driver_return,
+    get_driver_info
 
 END

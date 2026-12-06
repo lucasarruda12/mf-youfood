@@ -22,6 +22,7 @@ SETS
         InvalidAddress,
         InvalidUser,
         InvalidProduct,
+        InvalidDriver,
         DraftInProgress,
         MaxAmmountOfOrdersReached,
         NoDraftInProgress,
@@ -29,7 +30,9 @@ SETS
         QuantityOverflow,
         NoAvailableDrivers,
         DriverIsBusy,
-        EmptyRoute
+        EmptyRoute,
+        DriverNotBusy,
+        RouteNotEmpty
     }
     
 OPERATIONS

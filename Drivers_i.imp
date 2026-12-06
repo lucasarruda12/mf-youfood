@@ -33,12 +33,12 @@ CONCRETE_VARIABLES
 
 INVARIANT
     // Eu pensei em fazer outra FIFO aqui (:tired-face:), mas acho que não precisa. Lá pros pedidos tinha uma coisa de entrar e sair pedidos em ordens aleatórias. Aqui, todos os pedidos entram de uma vez e depois saem todos de uma vez. Não sei se é justficativa o suficiente pra minha preguiça skdjfskdjsdf
-    arr_state     : (0..NUM_DRIVERS) --> DRIVER_STATE &
-    avail_count   : 0..(NUM_DRIVERS + 1) &
-    arr_route     : (0..NUM_DRIVERS) * (0..max_route_idx) --> ORDER &
-    arr_head      : (0..NUM_DRIVERS) --> 0..max_route_idx &
-    arr_len       : (0..NUM_DRIVERS) --> 0..ROUTE_SIZE &
-    arr_load      : (0..NUM_DRIVERS) --> 0..MAX_STORAGE &
+    arr_state : (0..NUM_DRIVERS) --> DRIVER_STATE &
+    avail_count : 0..(NUM_DRIVERS + 1) &
+    arr_route : (0..NUM_DRIVERS) * (0..max_route_idx) --> ORDER &
+    arr_head : (0..NUM_DRIVERS) --> 0..max_route_idx &
+    arr_len : (0..NUM_DRIVERS) --> 0..ROUTE_SIZE &
+    arr_load : (0..NUM_DRIVERS) --> 0..MAX_STORAGE &
     arr_last_addr : (0..NUM_DRIVERS) --> ADDRESS &
 
     avail_count = card(driver_state |> {AVAILABLE}) &
@@ -50,17 +50,17 @@ INVARIANT
         arr_last_addr(dd) = last_addr(dd) &
         
         !(ii).(ii : 1..arr_len(dd) =>
-            arr_route(dd, (arr_head(dd) + ii - 1) mod ROUTE_SIZE) = route(dd)(ii)
+            arr_route(dd, (arr_head(dd) + ii - 1)) = route(dd)(ii)
         )
     )
 
 INITIALISATION
-    arr_state     := (0..NUM_DRIVERS) * {AVAILABLE};
-    avail_count   := NUM_DRIVERS + 1;
-    arr_route     := ((0..NUM_DRIVERS) * (0..max_route_idx)) * {default_order};
-    arr_head      := (0..NUM_DRIVERS) * {0};
-    arr_len       := (0..NUM_DRIVERS) * {0};
-    arr_load      := (0..NUM_DRIVERS) * {0};
+    arr_state := (0..NUM_DRIVERS) * {AVAILABLE};
+    avail_count := NUM_DRIVERS + 1;
+    arr_route := ((0..NUM_DRIVERS) * (0..max_route_idx)) * {default_order};
+    arr_head := (0..NUM_DRIVERS) * {0};
+    arr_len := (0..NUM_DRIVERS) * {0};
+    arr_load := (0..NUM_DRIVERS) * {0};
     arr_last_addr := (0..NUM_DRIVERS) * {default_addr}
 
 OPERATIONS
@@ -69,7 +69,7 @@ OPERATIONS
         VAR hd, ln, idx, ld IN
             hd := arr_head(dd);
             ln := arr_len(dd);
-            idx := (hd + ln) mod ROUTE_SIZE;
+            idx := hd + ln;
             arr_route(dd, idx) := oid;
             arr_len(dd) := ln + 1;
             ld := arr_load(dd);
@@ -88,22 +88,22 @@ OPERATIONS
             hd := arr_head(dd);
             ln := arr_len(dd);
             oid := arr_route(dd, hd);
-            arr_head(dd) := (hd + 1) mod ROUTE_SIZE;
+            arr_head(dd) := hd + 1;
             ln := ln - 1;
             arr_len(dd) := ln;
             IF ln = 0 THEN
-                arr_state(dd)     := AVAILABLE;
-                avail_count       := avail_count + 1;
-                arr_load(dd)      := 0;
+                arr_state(dd) := AVAILABLE;
+                avail_count := avail_count + 1;
+                arr_load(dd) := 0;
                 arr_last_addr(dd) := default_addr
             END
         END;
 
     clear_route(dd) =
         BEGIN
-            arr_head(dd)      := 0;
-            arr_len(dd)       := 0;
-            arr_load(dd)      := 0;
+            arr_head(dd) := 0;
+            arr_len(dd) := 0;
+            arr_load(dd) := 0;
             arr_last_addr(dd) := default_addr
         END;
         
@@ -118,6 +118,22 @@ OPERATIONS
                 bb := FALSE
             END
         END;
+   
+   bb <-- is_driver_busy(dd) =
+        VAR ss IN
+            ss := arr_state(dd);
+            
+            IF ss = BUSY THEN
+                bb := TRUE
+            ELSE
+                bb := FALSE
+            END
+        END;
+        
+   oid <-- get_route_element(dd, ii) =
+        BEGIN
+            oid := arr_route(dd, ii)
+        END;
         
    ss <-- get_route_size(dd) =
         BEGIN
@@ -127,5 +143,14 @@ OPERATIONS
    ss <-- get_bag_load(dd) =
         BEGIN
             ss := arr_load(dd)
+        END;
+   
+   return(dd) =
+        BEGIN
+            arr_state(dd) := AVAILABLE;
+            arr_head(dd) := 0;
+            arr_len(dd) := 0;
+            arr_load(dd) := 0;
+            arr_last_addr(dd) := default_addr
         END
 END

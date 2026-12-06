@@ -64,6 +64,65 @@ OPERATIONS
         END
     END;
     
+    ee, busy, load, rsize <-- get_driver_info(dd) =
+        PRE
+            dd : DRIVER
+        THEN
+            IF driver_state(dd) = BUSY THEN
+                busy := TRUE
+            ELSE
+                busy := FALSE 
+            END ||
+            ee := OK ||
+            load := bag_load(dd) ||
+            rsize := size(route(dd))
+        END;
+        
+    ee, oid <-- get_driver_route_element(dd, ii) =
+        PRE
+            dd : DRIVER &
+            ii : NAT
+        THEN
+            IF ii : dom(route(dd)) THEN
+                ee := OK ||
+                oid := route(dd)(ii)
+            ELSE
+                ee := OutOfBounds ||
+                oid := 0
+            END
+        END;
+        
+    ee <-- driver_return(dd) =
+        PRE
+            dd : DRIVER
+        THEN
+            IF driver_state(dd) /= BUSY THEN
+                ee := DriverNotBusy
+            ELSIF size(route(dd)) > 0 THEN
+                ee := RouteNotEmpty
+            ELSE
+                ee := OK ||
+                return(dd)
+            END
+        END;
+
+ee, oid <-- driver_deliver_next(dd) =
+    PRE
+        dd : DRIVER
+    THEN
+        IF dd = 0 THEN
+            oid := 0 ||
+            ee := InvalidDriver
+        ELSIF driver_state(dd) = BUSY THEN
+            oid := 0 ||
+            ee := DriverNotBusy
+        ELSE
+            oid <-- deliver_next(dd) ||
+            ee := OK
+        END
+    END;
+            
+    
     // DE ORDERS
     ee, oid <-- place_order =
     BEGIN

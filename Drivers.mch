@@ -97,6 +97,28 @@ OPERATIONS
             END
         END;
         
+    bb <-- is_driver_busy(dd) =
+        PRE
+            dd : DRIVER
+        THEN
+            IF driver_state(dd) = BUSY THEN
+                bb := TRUE
+            ELSE
+                bb := FALSE
+            END
+        END;
+        
+    oid <-- get_route_element(dd, ii) =
+        PRE
+            dd : DRIVER &
+            ii : NAT &
+            ii : dom(route(dd))
+            
+        THEN
+            oid := route(dd)(ii)
+        END;
+            
+        
     ss <-- get_route_size(dd) =
         PRE
             dd : DRIVER
@@ -109,5 +131,18 @@ OPERATIONS
             dd : DRIVER
         THEN
             ss := bag_load(dd)
+        END;
+        
+    return(dd) =
+        PRE
+            dd : DRIVER &
+            driver_state(dd) = BUSY &
+            size(route(dd)) = 0
+        THEN
+            driver_state(dd) := AVAILABLE ||
+            route(dd)     := <> ||
+            bag_load(dd)  := 0 ||
+            last_addr(dd) := default_addr
         END
+            
 END
