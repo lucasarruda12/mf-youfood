@@ -36,23 +36,27 @@ INVARIANT
     arr_state : (0..NUM_DRIVERS) --> DRIVER_STATE &
     avail_count : 0..(NUM_DRIVERS + 1) &
     arr_route : (0..NUM_DRIVERS) * (0..max_route_idx) --> ORDER &
-    arr_head : (0..NUM_DRIVERS) --> 0..max_route_idx &
+    arr_head : (0..NUM_DRIVERS) --> 0..ROUTE_SIZE &
     arr_len : (0..NUM_DRIVERS) --> 0..ROUTE_SIZE &
     arr_load : (0..NUM_DRIVERS) --> 0..MAX_STORAGE &
     arr_last_addr : (0..NUM_DRIVERS) --> ADDRESS &
 
     avail_count = card(driver_state |> {AVAILABLE}) &
-    // Olha a magia!!
+    
+    // Invariantes de Ligação
     !(dd).(dd : 0..NUM_DRIVERS =>
-        arr_state(dd)     = driver_state(dd) &
-        arr_len(dd)       = size(route(dd)) &
-        arr_load(dd)      = bag_load(dd) &
+        arr_state(dd) = driver_state(dd) &
+        arr_len(dd) = size(route(dd)) &
+        arr_load(dd) = bag_load(dd) &
         arr_last_addr(dd) = last_addr(dd) &
         
         !(ii).(ii : 1..arr_len(dd) =>
             arr_route(dd, (arr_head(dd) + ii - 1)) = route(dd)(ii)
         )
-    )
+    ) &
+    
+    !(dd).(dd : 0..NUM_DRIVERS => arr_head(dd) + arr_len(dd) <= ROUTE_SIZE) &
+    !(dd).(dd : 0..NUM_DRIVERS => (arr_state(dd) = AVAILABLE => arr_head(dd) = 0))
 
 INITIALISATION
     arr_state := (0..NUM_DRIVERS) * {AVAILABLE};
@@ -90,13 +94,7 @@ OPERATIONS
             oid := arr_route(dd, hd);
             arr_head(dd) := hd + 1;
             ln := ln - 1;
-            arr_len(dd) := ln;
-            IF ln = 0 THEN
-                arr_state(dd) := AVAILABLE;
-                avail_count := avail_count + 1;
-                arr_load(dd) := 0;
-                arr_last_addr(dd) := default_addr
-            END
+            arr_len(dd) := ln
         END;
 
     clear_route(dd) =
@@ -132,7 +130,11 @@ OPERATIONS
         
    oid <-- get_route_element(dd, ii) =
         BEGIN
-            oid := arr_route(dd, ii)
+            VAR hd, idx IN
+                hd := arr_head(dd);
+                idx := hd + ii - 1;
+                oid := arr_route(dd, idx)
+            END
         END;
         
    ss <-- get_route_size(dd) =
@@ -151,6 +153,7 @@ OPERATIONS
             arr_head(dd) := 0;
             arr_len(dd) := 0;
             arr_load(dd) := 0;
-            arr_last_addr(dd) := default_addr
+            arr_last_addr(dd) := default_addr;
+            avail_count := avail_count + 1
         END
 END

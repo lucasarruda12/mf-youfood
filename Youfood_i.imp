@@ -25,7 +25,7 @@ OPERATIONS
     ee, oid <-- get_driver_route_element(dd, ii) =
         VAR rsize IN
             rsize <-- get_route_size(dd);  
-            IF ii <= rsize THEN
+            IF ii > 0 & ii <= rsize THEN
                 ee := OK;
                 oid <-- get_route_element(dd, ii)
             ELSE
@@ -156,14 +156,18 @@ ee <-- send_driver(dd) =
     END;
         
 ee, oid <-- driver_deliver_next(dd) =
-    VAR avail IN
+    VAR avail, r_size IN
         avail <-- is_driver_available(dd);
+        r_size <-- get_route_size(dd);
         IF dd = 0 THEN
             oid := 0;
             ee := InvalidDriver
         ELSIF avail = TRUE THEN
             oid := 0;
             ee := DriverNotBusy
+        ELSIF r_size = 0 THEN
+            oid := 0;
+            ee := EmptyRoute
         ELSE
             oid <-- deliver_next(dd);
             ee := OK

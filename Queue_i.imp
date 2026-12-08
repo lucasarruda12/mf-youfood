@@ -29,7 +29,15 @@ CONCRETE_VARIABLES
 INVARIANT
     array : 0..max_array_size --> NAT &
     sze : 0..PLACED_SIZE &
-    pos : 0..max_array_size
+    pos : 0..max_array_size &
+    
+    sze = size(contents) &
+    #aseq . 
+        (aseq = %ii .(ii:1..card(array) | array(ii-1))  
+        & contents = ((aseq \|/ pos) ^ (aseq /|\ pos)) 
+                     /|\ 
+                     sze)
+
 
 INITIALISATION
     VAR ii IN

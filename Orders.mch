@@ -19,7 +19,7 @@ INVARIANT
     what : ORDER +-> (PRODUCT --> NAT) &
     where : ORDER +-> ADDRESS &
     who : ORDER +-> USER &
-    current_ident : ORDER &
+    current_ident : 1..(NUM_ORDERS + 1) &
     has_draft : BOOL &
 
     // Todo pedido que está em uma das listas tem que estar em todas

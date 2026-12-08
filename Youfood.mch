@@ -16,7 +16,12 @@ INCLUDES
     
 INVARIANT
     // Todos os estados só contém pedidos válidos    
-    (ran(placed) \/ preparing \/ ready) <: 1 .. (current_ident - 1)
+    (ran(placed) \/ preparing \/ ready) <: 1 .. (current_ident - 1) &
+    
+    
+    // As bags dos estregadores não têm nada da cozinha
+    !(dd).(dd : DRIVER => ran(route(dd)) <: 1..(current_ident - 1)) &
+!(dd).(dd : DRIVER => ran(route(dd)) /\ (ran(placed) \/ preparing \/ ready) = {})
     
 OPERATIONS
     // JUNTANDO TUDO
@@ -28,7 +33,8 @@ OPERATIONS
         
     // Se existe alguma coisa pronta e existe algum entregador com espaço
     ELSIF #(dd, oid).(
-        dd : 1..NUM_DRIVERS &
+        dd : DRIVER &
+        dd /= default_driv &
         oid : ready &
         driver_state(dd) = AVAILABLE &
         size(route(dd)) < ROUTE_SIZE &
@@ -36,7 +42,8 @@ OPERATIONS
     ) THEN
     // Então coloque alguma coisa que esteja pronta na bag desse entregador
         ANY dd, oid WHERE
-            dd : 1..NUM_DRIVERS &
+            dd : DRIVER &
+            dd /= default_driv &
             oid : ready &
             driver_state(dd) = AVAILABLE &
             size(route(dd)) < ROUTE_SIZE &
@@ -54,7 +61,9 @@ OPERATIONS
     PRE
         dd : DRIVER
     THEN
-        IF driver_state(dd) = BUSY THEN
+        IF dd = default_driv THEN
+            ee := InvalidDriver
+        ELSIF driver_state(dd) = BUSY THEN
             ee := DriverIsBusy
         ELSIF size(route(dd)) = 0 THEN
             ee := EmptyRoute
@@ -68,12 +77,16 @@ OPERATIONS
         PRE
             dd : DRIVER
         THEN
+            IF dd = default_driv THEN
+                ee := InvalidDriver
+            ELSE
+                ee := OK
+            END || 
             IF driver_state(dd) = BUSY THEN
                 busy := TRUE
             ELSE
                 busy := FALSE 
             END ||
-            ee := OK ||
             load := bag_load(dd) ||
             rsize := size(route(dd))
         END;
@@ -83,12 +96,15 @@ OPERATIONS
             dd : DRIVER &
             ii : NAT
         THEN
-            IF ii : dom(route(dd)) THEN
-                ee := OK ||
-                oid := route(dd)(ii)
-            ELSE
+            IF dd = default_driv THEN
+                ee := InvalidDriver ||
+                oid := 0
+            ELSIF ii /: dom(route(dd)) THEN
                 ee := OutOfBounds ||
                 oid := 0
+            ELSE
+                ee := OK ||
+                oid := route(dd)(ii)
             END
         END;
         
@@ -96,7 +112,9 @@ OPERATIONS
         PRE
             dd : DRIVER
         THEN
-            IF driver_state(dd) /= BUSY THEN
+            IF dd = default_driv THEN
+                ee := InvalidDriver
+            ELSIF driver_state(dd) /= BUSY THEN
                 ee := DriverNotBusy
             ELSIF size(route(dd)) > 0 THEN
                 ee := RouteNotEmpty
@@ -110,7 +128,7 @@ ee, oid <-- driver_deliver_next(dd) =
     PRE
         dd : DRIVER
     THEN
-        IF dd = 0 THEN
+        IF dd = default_driv THEN
             oid := 0 ||
             ee := InvalidDriver
         ELSIF driver_state(dd) = BUSY THEN
@@ -172,12 +190,12 @@ ee <-- add_product_order(pp, qtd) =
             ee := NoDraftInProgress
         ELSIF pp = default_prod THEN
             ee := InvalidProduct
-        ELSIF qtd > MAXINT - what(current_ident)(pp) THEN
-            ee := QuantityOverflow
-        ELSIF SIGMA (pr).(pr : PRODUCT | what(current_ident)(pr)) >= MAX_ITEMS - qtd THEN 
-            ee := QuantityOverflow
         ELSIF qtd = 0 THEN
             ee := InvalidProduct
+        ELSIF qtd > MAXINT - what(current_ident)(pp) THEN
+            ee := QuantityOverflow
+        ELSIF SIGMA (pr).(pr : PRODUCT | what(current_ident)(pr)) > MAX_ITEMS - qtd THEN 
+            ee := QuantityOverflow
         ELSE
             add_product(pp, qtd) ||
             ee := OK
@@ -279,13 +297,13 @@ ee, qtd <-- get_order_product_qtd(oid, pp) =
     // Eu quero expor um método pra ui conseguir pegar cada elemento do array, mas a máquina abstrata não sabe que isso aqui é um array... então pra ela qualquer um serve.
     ee, oid <-- get_kitchen_element(ii) =
         PRE
-        ii : NAT
+        ii : NAT1
     THEN
         ANY res WHERE
             res : NAT &
             res : preparing \/ {0}
         THEN
-            IF ii >= 0 & ii <= PREPARING_SIZE - 1 THEN
+            IF ii <= PREPARING_SIZE THEN
                 oid := res ||
                 ee := OK
             ELSE
@@ -304,13 +322,13 @@ ee, qtd <-- get_order_product_qtd(oid, pp) =
         
    ee, oid <-- get_counter_element(ii) =
     PRE
-        ii : NAT
+        ii : NAT1
     THEN
         ANY res WHERE
             res : NAT &
             res : ready \/ {0}
         THEN
-            IF ii >= 0 & ii <= READY_SIZE - 1 THEN
+            IF ii <= READY_SIZE THEN
                 oid := res ||
                 ee := OK
             ELSE

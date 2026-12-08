@@ -68,12 +68,7 @@ OPERATIONS
             driver_state(dd) = BUSY
         THEN
             oid := first(route(dd)) ||
-            route(dd) := tail(route(dd)) ||
-            IF size(route(dd)) = 1 THEN
-                driver_state(dd) := AVAILABLE ||
-                bag_load(dd)     := 0 ||
-                last_addr(dd)    := default_addr
-            END
+            route(dd) := tail(route(dd))
         END;
 
     clear_route(dd) =
