@@ -18,9 +18,6 @@ INVARIANT
 
     !(dd).(dd : DRIVER =>
         size(route(dd)) <= ROUTE_SIZE) &
-    
-    !(dd).(dd : DRIVER =>
-        (driver_state(dd) = BUSY => size(route(dd)) > 0)) &
 
     !(d1, d2).(
         d1 : DRIVER &
@@ -65,7 +62,8 @@ OPERATIONS
     oid <-- deliver_next(dd) =
         PRE
             dd : DRIVER &
-            driver_state(dd) = BUSY
+            driver_state(dd) = BUSY &
+            size(route(dd)) > 0
         THEN
             oid := first(route(dd)) ||
             route(dd) := tail(route(dd))

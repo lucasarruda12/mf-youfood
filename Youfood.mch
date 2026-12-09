@@ -19,8 +19,9 @@ INVARIANT
     (ran(placed) \/ preparing \/ ready) <: 1 .. (current_ident - 1) &
     
     
-    // As bags dos estregadores não têm nada da cozinha
+    // As bags dos entregadores não têm drafts
     !(dd).(dd : DRIVER => ran(route(dd)) <: 1..(current_ident - 1)) &
+    // As bags dos estregadores não têm nada da cozinha
 !(dd).(dd : DRIVER => ran(route(dd)) /\ (ran(placed) \/ preparing \/ ready) = {})
     
 OPERATIONS

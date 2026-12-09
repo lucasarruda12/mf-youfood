@@ -90,7 +90,30 @@ OPERATIONS
                             ii := ii + 1
                         INVARIANT
                             ii : 0..READY_SIZE &
-                            found : BOOL
+                            found : BOOL &
+                            best_dd : 1..NUM_DRIVERS &
+                            best_oid : ORDER &
+                            best_aa : ADDRESS &
+                            best_pps : NAT &
+                            (found = TRUE => // Se eu achei um pedido pronto
+                                best_oid : ready & // Ele está pronto
+                                driver_state(best_dd) = AVAILABLE & // O motorista está livre
+                                size(route(best_dd)) < ROUTE_SIZE & // E não está cheio
+                                best_aa = where(best_oid) & // E não é longe demais
+                                best_pps = SIGMA(pr).(pr : PRODUCT | what(best_oid)(pr)) &
+                                bag_load(best_dd) <= MAX_STORAGE - best_pps // E não é pesado demais
+                            ) &
+                            (found = FALSE => // Seu não achei
+                                !(d1, o1).(
+                                    d1 : 1..(dd - 1) & 
+                                    o1 : ready &
+                                    driver_state(d1) = AVAILABLE &  
+                                    size(route(d1)) < ROUTE_SIZE =>
+                                        not(bag_load(d1) <= MAX_STORAGE - SIGMA(pr).(pr : PRODUCT | what(o1)(pr)))
+                                        // É porque não tem espaço na bag de nenhum dos motoristas que estão livres
+                                        // e que tem espaço na rota
+                                )
+                            )
                         VARIANT
                             READY_SIZE - ii
                         END
@@ -98,8 +121,30 @@ OPERATIONS
                 END;
                 dd := dd + 1
             INVARIANT
+                // Mesmo invariante lá de cima!
                 dd : 1..(NUM_DRIVERS + 1) &
-                found : BOOL
+                found : BOOL &
+                best_dd : 1..NUM_DRIVERS &
+                best_oid : ORDER &
+                best_aa : ADDRESS &
+                best_pps : NAT &
+                (found = TRUE =>
+                    best_oid : ready &
+                    driver_state(best_dd) = AVAILABLE &
+                    size(route(best_dd)) < ROUTE_SIZE &
+                    best_aa = where(best_oid) &
+                    best_pps = SIGMA(pr).(pr : PRODUCT | what(best_oid)(pr)) &
+                    bag_load(best_dd) <= MAX_STORAGE - best_pps
+                ) &
+                (found = FALSE =>
+                    !(d1, o1).(
+                        d1 : 1..(dd - 1) &
+                        o1 : ready &
+                        driver_state(d1) = AVAILABLE &
+                        size(route(d1)) < ROUTE_SIZE =>
+                            not(bag_load(d1) <= MAX_STORAGE - SIGMA(pr).(pr : PRODUCT | what(o1)(pr)))
+                    )
+                )
             VARIANT
                 NUM_DRIVERS + 1 - dd
             END;

@@ -49,7 +49,20 @@ INVARIANT
         arr_what(oid - 1, pp) = what(oid)(pp)) &
 
     !(oid).(oid : dom(what) =>
-        arr_what_sum(oid - 1) = SIGMA(pr).(pr : PRODUCT | what(oid)(pr)))
+        arr_what_sum(oid - 1) = SIGMA(pr).(pr : PRODUCT | what(oid)(pr))) &
+    
+    (has_draft = FALSE =>
+        !(idx).(idx : curr_id..max_order_idx =>
+            arr_what_sum(idx) = 0 &
+            !(pp).(pp : PRODUCT => arr_what(idx, pp) = 0)
+        )
+    ) &
+    (has_draft = TRUE =>
+        !(idx).(idx : (curr_id + 1)..max_order_idx =>
+            arr_what_sum(idx) = 0 &
+            !(pp).(pp : PRODUCT => arr_what(idx, pp) = 0)
+        )
+    )
 
 INITIALISATION
     arr_what := ((0..max_order_idx) * (0..NUM_PRODUCTS)) * {0};
@@ -94,7 +107,7 @@ discard =
         INVARIANT
             pp : 0..NUM_PRODUCTS &
             arr_what : (ORDER * PRODUCT) --> NAT &
-            arr_what = arr_what <+ (({curr_id} * (0..(pp - 1))) * {0})
+            !(pr).(pr : 0..(pp - 1) => arr_what(curr_id, pr) = 0)
         VARIANT
             NUM_PRODUCTS + 1 - pp
         END;        
