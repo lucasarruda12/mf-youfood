@@ -2,6 +2,33 @@
 
 Um sistema formalmente verificado* para controle de pedidos em um restaurante.
 
+## Scripts de teste
+
+Os cenários testam diretamente a API C gerada pelo Atelier B. Gere primeiro a
+implementação em `lang/` (ou em `lang/c/`) e execute:
+
+```bash
+./scripts/build.sh
+./scripts/run-scenarios.sh all
+```
+
+Cenários disponíveis:
+
+- `happy`: criação, colocação, cozinha, despacho, entrega e devolução;
+- `validation`: endereços, usuários, produtos, quantidades e descarte inválidos;
+- `capacity`: limites da fila e da cozinha;
+- `dispatch`: contador vazio, várias atribuições e envio de motorista ocupado.
+
+Os mesmos cenários podem ser escolhidos pelo make:
+
+```bash
+make test-happy
+make test-validation
+make test-capacity
+make test-dispatch
+make test-scenarios
+```
+
 *O trabalho não incluia provar as definições, então eu acho que o jeito melhor de dizer isso seria que o sistema é formalmente especificado.
 
 ```mermaid
